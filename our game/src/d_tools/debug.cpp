@@ -9,24 +9,35 @@ DebugFlags gDebug;
 
 namespace {
 
-    bool Is(const char* a, const char* b) { return std::strcmp(a, b) == 0; }
+    bool Is(const char* a, const char* b) { return std::strcmp(a, b) == 0; }//这是比较ab是否相等
 
     // 严格整数：拒绝 "12abc"、""、溢出。范围外也算失败 —— 这样
     // "-tp 9999 3" 和 "-tp 12" 能报出两条不同的错。
     bool ParseInt(const char* s, int& out, int lo, int hi) {
-        if (!s || !*s) return false;
+        if (!s || !*s) return false;//如果s是空指针或者s第一个字符是结束符，就返回false
         char* end = nullptr;
-        long v = std::strtol(s, &end, 10);
-        if (end == s || *end != '\0') return false;
-        if (v < lo || v > hi) return false;
+        long v = std::strtol(s, &end, 10);// strtol(const char* s, char** end, int base);表示读取字符串s，碰到除了数字的字符串就停止
+        //转化为10进制的long整数。读完之后把停车地址写进end。
+        if (end == s || *end != '\0') return false;//end == s表示，像abc这种，*end != '\0'表示读了一半，后面还有垃圾，如12abc。
+        if (v < lo || v > hi) return false;//卡范围
         out = static_cast<int>(v);
         return true;
     }
 
-    DebugParse Fail(char* err, int cap, const char* msg, const char* arg) {
+    DebugParse Fail(char* err, int cap, const char* msg, const char* arg)
+        //char* err —— 往哪写
+        //int cap —— 最多能写多少
+        //const char* msg —— 要说的那句话的模板
+        //const char* arg —— 插进占位符的那个东西
+    {
         if (err && cap > 0) {
             if (arg) std::snprintf(err, static_cast<size_t>(cap), msg, arg);
             else     std::snprintf(err, static_cast<size_t>(cap), "%s", msg);
+            //int snprintf(char* buf, size_t cap, const char* fmt, ...) s-n-printf==string + n + printf；
+            // buf：写到哪； cap：最多写多少，包括'\0': fmt:格式串； ...：后面跟0或者要插入的值
+            //最多写 cap - 1 个可见字符，绝不越界。 
+            //自动在末尾补 '\0'，所以结果一定是个合法的 C 字符串。
+            //返回"它本来想写多长" —— 如果这个数 ≥ cap，说明被截断了（这里没检查返回值，等于接受截断；cap 是 256，七条信息都远短于此，够用）。
         }
         return DebugParse::Error;
     }
