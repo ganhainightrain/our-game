@@ -1,8 +1,8 @@
-//  æŒ‰é”®ï¼š A / D ç§»åŠ¨    SPACE è·³    R é‡æ¥    Q é€€å‡º
+//  °´¼ü£º A / D ÒÆ¶¯    SPACE Ìø    R ÖØÀ´    Q ÍË³ö
 //
-//  åœ°å›¾æ–‡ä»¶æ ¼å¼ï¼š18 è¡Œï¼Œæ¯è¡Œ 83 ä¸ªå­—ç¬¦
-//  å›¾ä¾‹ï¼š  # å¢™    = å•å‘å¹³å°    . ç©ºæ°”    o å®çŸ³
-//          g å·¡é€»æ€ª   f é£è¡Œæ€ª   @ å‡ºç”Ÿç‚¹   E å‡ºå£
+//  µØÍ¼ÎÄ¼ş¸ñÊ½£º18 ĞĞ£¬Ã¿ĞĞ 83 ¸ö×Ö·û
+//  Í¼Àı£º  # Ç½    = µ¥ÏòÆ½Ì¨    . ¿ÕÆø    o ±¦Ê¯
+//          g Ñ²Âß¹Ö   f ·ÉĞĞ¹Ö   @ ³öÉúµã   E ³ö¿Ú
 // =====================================================================
 #define NOMINMAX
 #define WIN32_LEAN_AND_MEAN
@@ -14,14 +14,14 @@
 #include <math.h>
 using namespace std;
 // =====================================================================
-//  1. åœ°å›¾æ•°æ®
-//     MAP_W å¿…é¡»ç­‰äºæ¯è¡Œçš„å­—ç¬¦æ•°ï¼›MAP_H å¿…é¡»ç­‰äºè¡Œæ•°ã€‚
-//     è¿™ä¸¤ä¸ªæ•°å­—å’Œä¸‹é¢é‚£å¼ è¡¨æ˜¯"äººå·¥çº¦å®š"ï¼Œæ‰€ä»¥è½½å…¥æ—¶è¦æ ¡éªŒï¼ˆè§ loadLevelï¼‰ã€‚
+//  1. µØÍ¼Êı¾İ
+//     MAP_W ±ØĞëµÈÓÚÃ¿ĞĞµÄ×Ö·ûÊı£»MAP_H ±ØĞëµÈÓÚĞĞÊı¡£
+//     ÕâÁ½¸öÊı×ÖºÍÏÂÃæÄÇÕÅ±íÊÇ"ÈË¹¤Ô¼¶¨"£¬ËùÒÔÔØÈëÊ±ÒªĞ£Ñé£¨¼û loadLevel£©¡£
 // =====================================================================
 static const int MAP_W = 83;
 static const int MAP_H = 18;
-static const int VIEW_W = 40;      // è§†å£å®½ï¼ˆæ ¼ï¼‰â†’ 80 åˆ— Ã· 2 å­—ç¬¦
-static const int VIEW_H = 18;      // è§†å£é«˜ï¼ˆè¡Œï¼‰â†’ å’Œåœ°å›¾ç­‰é«˜ï¼Œç«–å‘ä¸ç”¨æ»š
+static const int VIEW_W = 40;      // ÊÓ¿Ú¿í£¨¸ñ£©¡ú 80 ÁĞ ¡Â 2 ×Ö·û
+static const int VIEW_H = 18;      // ÊÓ¿Ú¸ß£¨ĞĞ£©¡ú ºÍµØÍ¼µÈ¸ß£¬ÊúÏò²»ÓÃ¹ö
 static const char* MAP[MAP_H] = {
     "###################################################################################",
     "#.................................................................................#",
@@ -42,10 +42,10 @@ static const char* MAP[MAP_H] = {
     "###################################################################################",
     "###################################################################################",
 };
-// è¿è¡Œæ—¶åœ°å½¢ï¼šå®ä½“è¢«æŠ½èµ°ï¼Œåªå‰© # = . E
+// ÔËĞĞÊ±µØĞÎ£ºÊµÌå±»³é×ß£¬Ö»Ê£ # = . E
 static char gMap[MAP_H][MAP_W + 1];
 // =====================================================================
-//  2. é¢œè‰²ä¸å¸§ç¼“å†²
+//  2. ÑÕÉ«ÓëÖ¡»º³å
 // =====================================================================
 static const int C_NONE = 0, C_WALL = 1, C_PLAT = 2, C_PLAYER = 3,
 C_ENEMY = 4, C_FLY = 5, C_GEM = 6, C_EXIT = 7,
@@ -53,16 +53,16 @@ C_HUD = 8, C_WARN = 9;
 static const char* COL[10] = {
     "0", "90", "37", "96", "91", "95", "93", "92", "97", "93"
 };
-static const int ROWS = VIEW_H + 4;      // 18 è¡Œç”»é¢ + 4 è¡Œ HUD = 22
-static const int COLS = VIEW_W * 2;      // 80 åˆ—
+static const int ROWS = VIEW_H + 4;      // 18 ĞĞ»­Ãæ + 4 ĞĞ HUD = 22
+static const int COLS = VIEW_W * 2;      // 80 ÁĞ
 static char          fb[ROWS][COLS];
 static unsigned char fc[ROWS][COLS];
 static void clearFB() {
     for (int y = 0; y < ROWS; ++y)
         for (int x = 0; x < COLS; ++x) { fb[y][x] = ' '; fc[y][x] = C_NONE; }
-}//æ¸…ç”»å¸ƒ
+}//Çå»­²¼
 static void put(int x, int y, char ch, int color) {
-    if (x < 0 || x >= COLS || y < 0 || y >= ROWS) return;   // å±å¹•å¤–å®‰é™ä¸¢å¼ƒ
+    if (x < 0 || x >= COLS || y < 0 || y >= ROWS) return;   // ÆÁÄ»Íâ°²¾²¶ªÆú
     fb[y][x] = ch;
     fc[y][x] = (unsigned char)color;
 }
@@ -70,17 +70,17 @@ static void drawText(int row, const char* s, int color) {
     if (row < 0 || row >= ROWS) return;
     for (int i = 0; s[i] && i < COLS; ++i) put(i, row, s[i], color);
 }
-// æ•´å¸§æ‹¼æˆä¸€ä¸ª stringï¼Œæœ€åä¸€æ¬¡æ€§å†™å‡ºï¼ˆä¸è¦æ¯ä¸ªå­—ç¬¦éƒ½ coutï¼‰
+// ÕûÖ¡Æ´³ÉÒ»¸ö string£¬×îºóÒ»´ÎĞÔĞ´³ö£¨²»ÒªÃ¿¸ö×Ö·û¶¼ cout£©
 static void flushFB() {
     static string out;
     out.clear();
     out.reserve(ROWS * COLS * 6);
-    out += "\x1b[H";                       // å…‰æ ‡å›å·¦ä¸Šè§’
+    out += "\x1b[H";                       // ¹â±ê»Ø×óÉÏ½Ç
     for (int y = 0; y < ROWS; ++y) {
         int cur = -1;
         for (int x = 0; x < COLS; ++x) {
             int c = fc[y][x];
-            if (c != cur) {                // é¢œè‰²å˜åŒ–æ—¶æ‰å‘è½¬ä¹‰ç 
+            if (c != cur) {                // ÑÕÉ«±ä»¯Ê±²Å·¢×ªÒåÂë
                 out += "\x1b[";
                 out += COL[c];
                 out += "m";
@@ -94,8 +94,8 @@ static void flushFB() {
     cout.flush();
 }
 // =====================================================================
-//  3. åœ°å›¾æŸ¥è¯¢ï¼šå”¯ä¸€å…¥å£
-//     è¶Šç•Œä¸€å¾‹å½“å¢™ â€”â€” è¿™æ˜¯ç©å®¶é£ä¸å‡ºåœ°å›¾çš„æ ¹æœ¬ä¿è¯
+//  3. µØÍ¼²éÑ¯£ºÎ¨Ò»Èë¿Ú
+//     Ô½½çÒ»ÂÉµ±Ç½ ¡ª¡ª ÕâÊÇÍæ¼Ò·É²»³öµØÍ¼µÄ¸ù±¾±£Ö¤
 // =====================================================================
 static char tileAt(int tx, int ty) {
     if (tx < 0 || ty < 0 || tx >= MAP_W || ty >= MAP_H) return '#';
@@ -104,10 +104,10 @@ static char tileAt(int tx, int ty) {
 static bool solid(int tx, int ty) { return tileAt(tx, ty) == '#'; }
 static bool oneWay(int tx, int ty) { return tileAt(tx, ty) == '='; }
 // =====================================================================
-//  4. å®ä½“ä¸è½½å…¥
+//  4. ÊµÌåÓëÔØÈë
 // =====================================================================
 struct Gem { int x, y; bool taken; };
-struct Enemy { char kind; int x, y; };      // 'g' å·¡é€»æ€ª  'f' é£è¡Œæ€ª
+struct Enemy { char kind; int x, y; };      // 'g' Ñ²Âß¹Ö  'f' ·ÉĞĞ¹Ö
 struct Body { float x, y, vx, vy, w, h; bool onGround; };
 static Gem   gGems[32];
 static int   gGemCount = 0, gGemLeft = 0;
@@ -117,18 +117,18 @@ static int   gSpawnX = 2, gSpawnY = 15;
 static bool loadLevel() {
     gGemCount = gEnemyCount = 0;
     gSpawnX = 2; gSpawnY = 15;
-    // ---- æ‹·è´ + è¡Œå®½æ ¡éªŒ ----
+    // ---- ¿½±´ + ĞĞ¿íĞ£Ñé ----
     for (int y = 0; y < MAP_H; ++y) {
         int len = (int)strlen(MAP[y]);
         if (len != MAP_W) {
-            cout << "MAP ç¬¬ " << y << " è¡Œæœ‰ " << len
-                << " ä¸ªå­—ç¬¦ï¼Œåº”è¯¥æ˜¯ " << MAP_W << "\n";
+            cout << "MAP µÚ " << y << " ĞĞÓĞ " << len
+                << " ¸ö×Ö·û£¬Ó¦¸ÃÊÇ " << MAP_W << "\n";
             return false;
         }
         strncpy_s(gMap[y], MAP[y], MAP_W);
-        gMap[y][MAP_W] = '\0';             // strncpy ä¸ä¿è¯è¡¥ '\0'
+        gMap[y][MAP_W] = '\0';             // strncpy ²»±£Ö¤²¹ '\0'
     }
-    // ---- æŠ½å‡ºå®ä½“ï¼šæ ¼å­é‡Œå˜å› '.' ----
+    // ---- ³é³öÊµÌå£º¸ñ×ÓÀï±ä»Ø '.' ----
     int spawns = 0;
     for (int y = 0; y < MAP_H; ++y) {
         for (int x = 0; x < MAP_W; ++x) {
@@ -145,7 +145,7 @@ static bool loadLevel() {
                     ++gGemCount;
                 }
                 else {
-                    cout << "å®çŸ³è¶…è¿‡ä¸Šé™ 32ï¼Œç¬¬ (" << x << "," << y << ") é¢—è¢«ä¸¢å¼ƒ\n";
+                    cout << "±¦Ê¯³¬¹ıÉÏÏŞ 32£¬µÚ (" << x << "," << y << ") ¿Å±»¶ªÆú\n";
                 }
                 gMap[y][x] = '.';
             }
@@ -157,19 +157,19 @@ static bool loadLevel() {
                     ++gEnemyCount;
                 }
                 else {
-                    cout << "æ•Œäººè¶…è¿‡ä¸Šé™ 16ï¼Œ(" << x << "," << y << ") è¢«ä¸¢å¼ƒ\n";
+                    cout << "µĞÈË³¬¹ıÉÏÏŞ 16£¬(" << x << "," << y << ") ±»¶ªÆú\n";
                 }
                 gMap[y][x] = '.';
             }
             else if (c != '.' && c != '#' && c != '=' && c != 'E') {
-                cout << "ç¬¬ " << y + 1 << " è¡Œç¬¬ " << x + 1
-                    << " åˆ—: ä¸è®¤è¯†çš„å­—ç¬¦ '" << c << "'\n";
+                cout << "µÚ " << y + 1 << " ĞĞµÚ " << x + 1
+                    << " ÁĞ: ²»ÈÏÊ¶µÄ×Ö·û '" << c << "'\n";
                 return false;
             }
         }
     }
     if (spawns != 1) {
-        cout << "'@' å¿…é¡»æœ‰ä¸”åªæœ‰ä¸€ä¸ªï¼Œç°åœ¨æœ‰ " << spawns << " ä¸ª\n";
+        cout << "'@' ±ØĞëÓĞÇÒÖ»ÓĞÒ»¸ö£¬ÏÖÔÚÓĞ " << spawns << " ¸ö\n";
         return false;
     }
     gGemLeft = gGemCount;
