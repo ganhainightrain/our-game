@@ -1,187 +1,426 @@
 #include "debug.h"
 #include <cstdio>
-#include <cstdlib>
-#include <cstring>
-#include <conio.h>
+#include <fstream>
+#include <iostream>
 
-bool godOn = false;
-bool boxesOn = false;
-bool fpsOn = false;
-bool noclipOn = false;
-bool paused = false;
+using namespace std;
 
-int tpX = -1, tpY = -1;
-int giveKeys = 0;
-int setHp = -1;
-int speedMul = 1;
-int roomWant = 0;
-int spawnX = -1, spawnY = -1;
-
-// ---------------- 把一行字拆成一个个单词 ----------------
-int splitWords(char* line, char** words, int maxWords)
+class GodCommand : public DebugCommand
 {
-    int n = 0;
-    char* p = line;
-    while (*p != 0 && n < maxWords)
+public:
+    string Name()  const override { return "god"; }
+    string Usage() const override { return "god                无敌 开/关"; }
+    void Execute(const vector<string>&, DebugConsole& c) const override
     {
-        while (*p == ' ') p++;                  // 跳过空格
-        if (*p == 0) break;                     // 到行尾了
-        words[n] = p;                           // 这个单词从这里开始
-        n++;
-        while (*p != 0 && *p != ' ') p++;       // 找到单词结尾
-        if (*p != 0) { *p = 0; p++; }           // 把空格改成字符串结束符
+        DebugSettings& s = c.Settings();
+        s.god = !s.god;
+        printf("god = %d\n", s.god ? 1 : 0);
     }
-    return n;
+};
+
+class NoclipCommand : public DebugCommand
+{
+public:
+    string Name()  const override { return "noclip"; }
+    string Usage() const override { return "noclip             穿墙 开/关"; }
+    void Execute(const vector<string>&, DebugConsole& c) const override
+    {
+        DebugSettings& s = c.Settings();
+        s.noclip = !s.noclip;
+        printf("noclip = %d\n", s.noclip ? 1 : 0);
+    }
+};
+
+class BoxesCommand : public DebugCommand
+{
+public:
+    string Name()  const override { return "boxes"; }
+    string Usage() const override { return "boxes              画碰撞盒 开/关"; }
+    void Execute(const vector<string>&, DebugConsole& c) const override
+    {
+        DebugSettings& s = c.Settings();
+        s.boxes = !s.boxes;
+        printf("boxes = %d\n", s.boxes ? 1 : 0);
+    }
+};
+
+class FpsCommand : public DebugCommand
+{
+public:
+    string Name()  const override { return "fps"; }
+    string Usage() const override { return "fps                显示帧率 开/关"; }
+    void Execute(const vector<string>&, DebugConsole& c) const override
+    {
+        DebugSettings& s = c.Settings();
+        s.fps = !s.fps;
+        printf("fps = %d\n", s.fps ? 1 : 0);
+    }
+};
+
+class PauseCommand : public DebugCommand
+{
+public:
+    string Name()  const override { return "pause"; }
+    string Usage() const override { return "pause              暂停 开/关"; }
+    void Execute(const vector<string>&, DebugConsole& c) const override
+    {
+        DebugSettings& s = c.Settings();
+        s.paused = !s.paused;
+        printf("pause = %d\n", s.paused ? 1 : 0);
+    }
+};
+class TpCommand : public DebugCommand
+{
+public:
+    string Name()  const override { return "tp"; }
+    string Usage() const override { return "tp <列> <行>       传送到某格，如 tp 3 5"; }
+    void Execute(const vector<string>& a, DebugConsole& c) const override
+    {
+        if (a.size() < 3) throw DebugError("用法: tp <列> <行>");
+
+        DebugSettings& s = c.Settings();
+        s.tpX = stoi(a[1]);          // string 转 int
+        s.tpY = stoi(a[2]);
+        printf("传送请求: (%d,%d)\n", s.tpX, s.tpY);
+    }
+};
+
+class GiveCommand : public DebugCommand
+{
+public:
+    string Name()  const override { return "give"; }
+    string Usage() const override { return "give <个数>        加钥匙，如 give 5"; }
+    void Execute(const vector<string>& a, DebugConsole& c) const override
+    {
+        if (a.size() < 2) throw DebugError("用法: give <个数>");
+
+        DebugSettings& s = c.Settings();
+        s.giveKeys = stoi(a[1]);
+        printf("给钥匙请求: %d\n", s.giveKeys);
+    }
+};
+
+class HpCommand : public DebugCommand
+{
+public:
+    string Name()  const override { return "hp"; }
+    string Usage() const override { return "hp <数值>          设置血量，如 hp 100"; }
+    void Execute(const vector<string>& a, DebugConsole& c) const override
+    {
+        if (a.size() < 2) throw DebugError("用法: hp <数值>");
+
+        DebugSettings& s = c.Settings();
+        s.setHp = stoi(a[1]);
+        printf("设置血量: %d\n", s.setHp);
+    }
+};
+
+class SpeedCommand : public DebugCommand
+{
+public:
+    string Name()  const override { return "speed"; }
+    string Usage() const override { return "speed <倍数>       游戏速度，如 speed 2"; }
+    void Execute(const vector<string>& a, DebugConsole& c) const override
+    {
+        if (a.size() < 2) throw DebugError("用法: speed <倍数>");
+
+        DebugSettings& s = c.Settings();
+        s.speedMul = stoi(a[1]);
+        if (s.speedMul < 1) s.speedMul = 1;
+        if (s.speedMul > 8) s.speedMul = 8;
+        printf("速度倍率: %d\n", s.speedMul);
+    }
+};
+
+class RoomCommand : public DebugCommand
+{
+public:
+    string Name()  const override { return "room"; }
+    string Usage() const override { return "room <编号>        跳到第几关"; }
+    void Execute(const vector<string>& a, DebugConsole& c) const override
+    {
+        if (a.size() < 2) throw DebugError("用法: room <编号>");
+
+        DebugSettings& s = c.Settings();
+        s.roomWant = stoi(a[1]);
+        printf("跳关请求: %d\n", s.roomWant);
+    }
+};
+
+class SpawnCommand : public DebugCommand
+{
+public:
+    string Name()  const override { return "spawn"; }
+    string Usage() const override { return "spawn <列> <行>    在那个位置刷一只怪"; }
+    void Execute(const vector<string>& a, DebugConsole& c) const override
+    {
+        if (a.size() < 3) throw DebugError("用法: spawn <列> <行>");
+
+        DebugSettings& s = c.Settings();
+        s.spawnX = stoi(a[1]);
+        s.spawnY = stoi(a[2]);
+        printf("刷怪请求: (%d,%d)\n", s.spawnX, s.spawnY);
+    }
+};
+class KillCommand : public DebugCommand
+{
+public:
+    string Name()  const override { return "kill"; }
+    string Usage() const override { return "kill               清空所有怪"; }
+    void Execute(const vector<string>&, DebugConsole&) const override
+    {
+        printf("清怪请求已发出\n");
+    }
+};
+
+class ResetCommand : public DebugCommand
+{
+public:
+    string Name()  const override { return "reset"; }
+    string Usage() const override { return "reset              把所有一次性请求清零"; }
+    void Execute(const vector<string>&, DebugConsole& c) const override
+    {
+        c.Settings().ResetRequests();
+        printf("一次性请求已清空\n");
+    }
+};
+
+class StateCommand : public DebugCommand
+{
+public:
+    string Name()  const override { return "state"; }
+    string Usage() const override { return "state              显示当前所有开关"; }
+    void Execute(const vector<string>&, DebugConsole& c) const override
+    {
+        printf("[debug] %s\n", c.Settings().ToString().c_str());
+    }
+};
+
+class HelpCommand : public DebugCommand
+{
+public:
+    string Name()  const override { return "help"; }
+    string Usage() const override { return "help               显示这份帮助"; }
+    void Execute(const vector<string>&, DebugConsole& c) const override
+    {
+        c.PrintHelp();
+    }
+};
+
+class ClsCommand : public DebugCommand
+{
+public:
+    string Name()  const override { return "cls"; }
+    string Usage() const override { return "cls                清屏"; }
+    void Execute(const vector<string>&, DebugConsole&) const override
+    {
+        system("cls");
+    }
+};
+class ExecCommand : public DebugCommand
+{
+public:
+    string Name()  const override { return "exec"; }
+    string Usage() const override { return "exec <文件>        执行一个脚本文本，如 exec debug.txt"; }
+    void Execute(const vector<string>& a, DebugConsole& c) const override
+    {
+        if (a.size() < 2) throw DebugError("用法: exec <文件>");
+        c.RunScript(a[1]);
+    }
+};
+
+class SaveCommand : public DebugCommand
+{
+public:
+    string Name()  const override { return "save"; }
+    string Usage() const override { return "save <文件>        把当前开关存成文本"; }
+    void Execute(const vector<string>& a, DebugConsole& c) const override
+    {
+        if (a.size() < 2) throw DebugError("用法: save <文件>");
+        c.SaveTo(a[1]);
+    }
+};
+
+class LoadCommand : public DebugCommand
+{
+public:
+    string Name()  const override { return "load"; }
+    string Usage() const override { return "load <文件>        从文本读回开关"; }
+    void Execute(const vector<string>& a, DebugConsole& c) const override
+    {
+        if (a.size() < 2) throw DebugError("用法: load <文件>");
+        c.LoadFrom(a[1]);
+    }
+};
+
+// 二、命令台的实现
+
+DebugConsole::DebugConsole()
+{
+    Register(make_unique<HelpCommand>());
+    Register(make_unique<StateCommand>());
+    Register(make_unique<GodCommand>());
+    Register(make_unique<NoclipCommand>());
+    Register(make_unique<BoxesCommand>());
+    Register(make_unique<FpsCommand>());
+    Register(make_unique<PauseCommand>());
+    Register(make_unique<TpCommand>());
+    Register(make_unique<GiveCommand>());
+    Register(make_unique<HpCommand>());
+    Register(make_unique<SpeedCommand>());
+    Register(make_unique<RoomCommand>());
+    Register(make_unique<SpawnCommand>());
+    Register(make_unique<KillCommand>());
+    Register(make_unique<ResetCommand>());
+    Register(make_unique<ClsCommand>());
+    Register(make_unique<ExecCommand>());
+    Register(make_unique<SaveCommand>());
+    Register(make_unique<LoadCommand>());
 }
 
-// ---------------- 帮助 ----------------
-void debugPrintHelp()
+void DebugConsole::Register(unique_ptr<DebugCommand> cmd)
 {
-    printf("可用命令：\n");
-    printf("  help              显示这份帮助\n");
-    printf("  state             显示当前所有开关\n");
-    printf("  god               无敌 开/关\n");
-    printf("  noclip            穿墙 开/关\n");
-    printf("  boxes             碰撞盒 开/关\n");
-    printf("  fps               帧率 开/关\n");
-    printf("  pause             暂停 开/关\n");
-    printf("  tp <列> <行>      传送到某格，如 tp 3 5\n");
-    printf("  give <个数>       加钥匙，如 give 5\n");
-    printf("  hp <数值>         设置血量，如 hp 100\n");
-    printf("  speed <倍数>      游戏速度，如 speed 2\n");
-    printf("  room <编号>       跳到第几关，如 room 3\n");
-    printf("  spawn <列> <行>   在那个位置刷一只怪\n");
-    printf("  kill              清空所有怪\n");
-    printf("  cls               清屏\n");
-    printf("  quit              关闭命令台\n");
+    string name = cmd->Name();
+    commands[name] = move(cmd);
 }
 
-// ---------------- 显示状态 ----------------
-void debugPrintState()
+DebugCommand* DebugConsole::Find(const string& name) const
 {
-    printf("[debug] god=%d noclip=%d boxes=%d fps=%d pause=%d speed=%d\n",
-        godOn, noclipOn, boxesOn, fpsOn, paused, speedMul);
-    printf("[debug] tp=(%d,%d) keys=%d hp=%d room=%d spawn=(%d,%d)\n",
-        tpX, tpY, giveKeys, setHp, roomWant, spawnX, spawnY);
+    auto it = commands.find(name);
+    if (it == commands.end()) return nullptr;
+    return it->second.get();
 }
 
-// ---------------- 执行一条命令 ----------------
-bool debugExecute(char* line)
+vector<string> DebugConsole::Split(const string& line)
 {
-    char* w[8];
-    int n = splitWords(line, w, 8);
-    if (n == 0) return true;
+    vector<string> out;
+    string word;
+    for (char ch : line)                       // 范围 for
+    {
+        if (ch == ' ' || ch == '\t')
+        {
+            if (!word.empty()) { out.push_back(word); word.clear(); }
+        }
+        else
+        {
+            word += ch;
+        }
+    }
+    if (!word.empty()) out.push_back(word);
+    return out;
+}
 
-    const char* cmd = w[0];
+bool DebugConsole::Execute(const string& line)
+{
+    vector<string> args = Split(line);
+    if (args.empty()) return true;                       // 空行，什么都不做
 
-    if (strcmp(cmd, "help") == 0) { debugPrintHelp(); }
-    else if (strcmp(cmd, "state") == 0) { debugPrintState(); }
-    else if (strcmp(cmd, "god") == 0) { godOn = !godOn;       printf("god = %d\n", godOn); }
-    else if (strcmp(cmd, "noclip") == 0) { noclipOn = !noclipOn; printf("noclip = %d\n", noclipOn); }
-    else if (strcmp(cmd, "boxes") == 0) { boxesOn = !boxesOn;   printf("boxes = %d\n", boxesOn); }
-    else if (strcmp(cmd, "fps") == 0) { fpsOn = !fpsOn;       printf("fps = %d\n", fpsOn); }
-    else if (strcmp(cmd, "pause") == 0) { paused = !paused;     printf("pause = %d\n", paused); }
+    if (args[0] == "quit" || args[0] == "exit") return false;   // 特例：退出
 
-    else if (strcmp(cmd, "tp") == 0)
+    DebugCommand* cmd = Find(args[0]);
+    if (cmd == nullptr)
     {
-        if (n < 3) { printf("用法: tp <列> <行>\n"); return true; }
-        tpX = atoi(w[1]);
-        tpY = atoi(w[2]);
-        printf("传送请求: (%d,%d)\n", tpX, tpY);
+        printf("不认识：%s（输入 help 看命令）\n", args[0].c_str());
+        return true;
     }
-    else if (strcmp(cmd, "give") == 0)
-    {
-        if (n < 2) { printf("用法: give <个数>\n"); return true; }
-        giveKeys = atoi(w[1]);
-        printf("给钥匙请求: %d\n", giveKeys);
-    }
-    else if (strcmp(cmd, "hp") == 0)
-    {
-        if (n < 2) { printf("用法: hp <数值>\n"); return true; }
-        setHp = atoi(w[1]);
-        printf("设置血量: %d\n", setHp);
-    }
-    else if (strcmp(cmd, "speed") == 0)
-    {
-        if (n < 2) { printf("用法: speed <倍数>\n"); return true; }
-        speedMul = atoi(w[1]);
-        if (speedMul < 1) speedMul = 1;
-        if (speedMul > 8) speedMul = 8;
-        printf("速度倍率: %d\n", speedMul);
-    }
-    else if (strcmp(cmd, "room") == 0)
-    {
-        if (n < 2) { printf("用法: room <编号>\n"); return true; }
-        roomWant = atoi(w[1]);
-        printf("跳关请求: %d\n", roomWant);
-    }
-    else if (strcmp(cmd, "spawn") == 0)
-    {
-        if (n < 3) { printf("用法: spawn <列> <行>\n"); return true; }
-        spawnX = atoi(w[1]);
-        spawnY = atoi(w[2]);
-        printf("刷怪请求: (%d,%d)\n", spawnX, spawnY);
-    }
-    else if (strcmp(cmd, "kill") == 0) { printf("清怪请求已发出\n"); }
-    else if (strcmp(cmd, "cls") == 0) { system("cls"); }
-    else if (strcmp(cmd, "quit") == 0 || strcmp(cmd, "exit") == 0) { return false; }
-    else { printf("不认识：%s（输入 help 看命令）\n", cmd); }
 
+    try
+    {
+        cmd->Execute(args, *this);      // 多态：这行不知道具体是哪个命令
+    }
+    catch (const exception& e)          // 参数少、文件打不开、stoi 失败都到这里
+    {
+        printf("[错误] %s\n", e.what());
+    }
     return true;
 }
 
-// ---------------- 命令台（会停下来等你敲字） ----------------
-void debugConsoleLoop()
+void DebugConsole::RunLoop()
 {
-    char line[128];
+    string line;
     printf("\n=== 命令台：help 看命令，quit 退出 ===\n");
     while (true)
     {
         printf("> ");
-        if (fgets(line, sizeof(line), stdin) == 0) break;   // 输入结束
-        int len = (int)strlen(line);
-        if (len > 0 && line[len - 1] == '\n') line[len - 1] = 0;   // 去掉换行符
-        if (!debugExecute(line)) break;                     // quit 了
+        if (!getline(cin, line)) break;   // 输入结束了
+        if (!Execute(line)) break;        // 用户敲了 quit
     }
     printf("=== 命令台关闭，游戏继续 ===\n");
 }
 
-// ---------------- 读启动参数 ----------------
-bool debugParseArgs(int argc, char** argv)
+void DebugConsole::RunScript(const string& path)
 {
-    for (int i = 1; i < argc; i++)
+    ifstream f(path);
+    if (!f) { printf("[错误] 读不到脚本文件：%s\n", path.c_str()); return; }
+
+    string line;
+    while (getline(f, line))
     {
-        if (strcmp(argv[i], "-god") == 0) { godOn = true; }
-        else if (strcmp(argv[i], "-boxes") == 0) { boxesOn = true; }
-        else if (strcmp(argv[i], "-fps") == 0) { fpsOn = true; }
-        else if (strcmp(argv[i], "-tp") == 0)
-        {
-            if (i + 2 >= argc) { printf("-tp 后面要跟两个数字，比如 -tp 3 5\n"); return false; }
-            tpX = atoi(argv[i + 1]);
-            tpY = atoi(argv[i + 2]);
-            i = i + 2;
-        }
-        else if (strcmp(argv[i], "-give") == 0)
-        {
-            if (i + 1 >= argc) { printf("-give 后面要跟一个数字，比如 -give 5\n"); return false; }
-            giveKeys = atoi(argv[i + 1]);
-            i = i + 1;
-        }
-        else { printf("不认识的参数：%s\n", argv[i]); return false; }
+        if (line.empty() || line[0] == '#') continue;
+        printf(">> %s\n", line.c_str());
+        Execute(line);
     }
-    return true;
 }
 
-// ---------------- 读快捷键 ----------------
-void debugReadKeys()
+void DebugConsole::SaveTo(const string& path) const
 {
-    while (_kbhit())
+    ofstream f(path);
+    if (!f) throw DebugError("写不了文件：" + path);
+
+    f << "god=" << (settings.god ? 1 : 0) << "\n";
+    f << "noclip=" << (settings.noclip ? 1 : 0) << "\n";
+    f << "boxes=" << (settings.boxes ? 1 : 0) << "\n";
+    f << "fps=" << (settings.fps ? 1 : 0) << "\n";
+    f << "pause=" << (settings.paused ? 1 : 0) << "\n";
+    f << "speed=" << settings.speedMul << "\n";
+    f << "tpX=" << settings.tpX << "\n";
+    f << "tpY=" << settings.tpY << "\n";
+    f << "giveKeys=" << settings.giveKeys << "\n";
+    f << "setHp=" << settings.setHp << "\n";
+    f << "roomWant=" << settings.roomWant << "\n";
+    printf("已保存到 %s\n", path.c_str());
+}
+
+void DebugConsole::LoadFrom(const string& path)
+{
+    ifstream f(path);
+    if (!f) throw DebugError("读不到文件：" + path);
+
+    string line;
+    int count = 0;
+    while (getline(f, line))
     {
-        int k = _getch();
-        if (k >= 'A' && k <= 'Z') k = k + ('a' - 'A');
-        if (k == 'g') godOn = !godOn;
-        if (k == 'b') boxesOn = !boxesOn;
-        if (k == 'f') fpsOn = !fpsOn;
-        if (k == '`') debugConsoleLoop();     // Tab 上面那个键，打开命令台
+        if (line.empty() || line[0] == '#') continue;
+
+        size_t eq = line.find('=');
+        if (eq == string::npos) continue;
+
+        string key = line.substr(0, eq);
+        string val = line.substr(eq + 1);
+        int n = stoi(val);
+
+        if (key == "god")      settings.god = (n != 0);
+        else if (key == "noclip")   settings.noclip = (n != 0);
+        else if (key == "boxes")    settings.boxes = (n != 0);
+        else if (key == "fps")      settings.fps = (n != 0);
+        else if (key == "pause")    settings.paused = (n != 0);
+        else if (key == "speed")    settings.speedMul = n;
+        else if (key == "tpX")      settings.tpX = n;
+        else if (key == "tpY")      settings.tpY = n;
+        else if (key == "giveKeys") settings.giveKeys = n;
+        else if (key == "setHp")    settings.setHp = n;
+        else if (key == "roomWant") settings.roomWant = n;
+        count++;
     }
+    printf("已从 %s 读入 %d 项\n", path.c_str(), count);
+}
+
+void DebugConsole::PrintHelp() const
+{
+    printf("命令一览（共 %d 条，按字母序）：\n", (int)commands.size());
+    for (const auto& [name, cmd] : commands)     // C++17 结构化绑定
+    {
+        printf("  %s\n", cmd->Usage().c_str());
+    }
+    printf("  quit               关闭命令台\n");
 }

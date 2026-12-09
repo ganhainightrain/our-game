@@ -1,0 +1,11 @@
+god=0
+noclip=0
+boxes=0
+fps=0
+pause=0
+speed=1
+tpX=-1
+tpY=-1
+giveKeys=0
+setHp=-1
+roomWant=0
