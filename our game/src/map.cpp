@@ -1,28 +1,50 @@
-//  æŒ‰é”®ï¼š A / D ç§»åŠ¨    SPACE è·³    R é‡æ¥    Q é€€å‡º
+// =====================================================================
+//  map.cpp ¡ª¡ª µØÍ¼ÓëÕûºÏ£¨A ²¿·Ö£©
 //
-//  åœ°å›¾æ–‡ä»¶æ ¼å¼ï¼š18 è¡Œï¼Œæ¯è¡Œ 83 ä¸ªå­—ç¬¦
-//  å›¾ä¾‹ï¼š  # å¢™    = å•å‘å¹³å°    . ç©ºæ°”    o å®çŸ³
-//          g å·¡é€»æ€ª   f é£è¡Œæ€ª   @ å‡ºç”Ÿç‚¹   E å‡ºå£
+//  ¡¾¸ºÔğÈË¡¿A
+//
+//  ¶ÁÕâ¸öÎÄ¼şµÄ×îºÃË³Ğò£¨ºÍÎÒµ±³õĞ´ËüµÄË³ĞòÒ»Ñù£©£º
+//    µÚ 3 ½Ú  GameMap::FillFromLines  ¡ª¡ª Ò»ÕÅµØÍ¼ÊÇÔõÃ´±ä³ÉÄÚ´æÀïµÄÊı¾İµÄ
+//    µÚ 4 ½Ú  ²éÑ¯Èı¼şÌ× TileAt/IsSolid/IsOneWay ¡ª¡ª È«ÊÀ½ç¶¼¿¿Ëü
+//    µÚ 6 ½Ú  äÖÈ¾»ıÄ¾               ¡ª¡ª »­ÃæÊÇÔõÃ´Ò»¸ñÒ»¸ñ»­³öÀ´µÄ
+//    µÚ 7 ½Ú  RunGame                ¡ª¡ª °ÑËùÓĞÈËĞ´µÄÄ£¿é´®³ÉÒ»¸öÄÜÍæµÄÑ­»·
+//
+//  Ò»Ìõ¹á´©È«ÎÄ¼şµÄÔ­Ôò£º**µØÍ¼²ã²»ÈÏÊ¶Íæ¼Ò£¬Ò²²»ÈÏÊ¶¼üÅÌ**¡£
+//  ËüÖ»»Ø´ğ"ÕâÒ»¸ñÊÇÊ²Ã´"¡¢"ÄÄ¿Å±¦Ê¯±»³ÔµôÁË"¡¢
+//  "Õâ¸öºĞ×ÓÓĞÃ»ÓĞ²Èµ½³ö¿Ú"¡£Ë­À´ÎÊ¡¢ÎÊÍêÖ®ºó¸ÉÊ²Ã´£¬¶¼²»¹ØËüµÄÊÂ¡£
+//  ËùÒÔÕûºÏ²ã£¨RunGame£©¿ÉÒÔËæ±ã»»¡¢C ¿ÉÒÔ°ÑäÖÈ¾È«ÖØ×öÒ»¸öºÃ¿´µÄ£¬
+//  µØÍ¼ÕâÒ»²ãÒ»ĞĞ¶¼²»ÓÃ¸Ä¡£
 // =====================================================================
 #define NOMINMAX
 #define WIN32_LEAN_AND_MEAN
+#define _CRT_SECURE_NO_WARNINGS     // ÎÒÃÇÒªÓÃ strlen / snprintf
+
+// windows.h ±ØĞëÅÅÔÚËùÓĞ C++ Í·µÄ×îÇ°Ãæ£º
+// ËüÀïÃæÓĞÈ«¾ÖµÄ byte£¬¶øÖ»ÒªÓĞÈËÔÚËüÖ®Ç°Ğ´ÁË using namespace std£¬
+// std::byte ¾Í»áºÍËü×²³µ£¬±¨ "C2872: byte ²»Ã÷È·µÄ·ûºÅ"¡£
 #include <windows.h>
-#include <conio.h>
-#include <iostream>
+#pragma comment(lib, "user32.lib")   // GetAsyncKeyState / SetConsoleTitle ÔÚÕâÀï
+
+#include "map.h"
+
+#include "player.h"     // B µÄÍæ¼Ò£¨ÕûºÏÊ±ÒªÓÃ£©
+#include "tuning.h"     // B µÄ STEP / PLAYER_H
+
+#include <chrono>
+#include <cmath>
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
 #include <string>
-#include <string.h>
-#include <math.h>
+#include <vector>
+
 using namespace std;
+
 // =====================================================================
-//  1. åœ°å›¾æ•°æ®
-//     MAP_W å¿…é¡»ç­‰äºæ¯è¡Œçš„å­—ç¬¦æ•°ï¼›MAP_H å¿…é¡»ç­‰äºè¡Œæ•°ã€‚
-//     è¿™ä¸¤ä¸ªæ•°å­—å’Œä¸‹é¢é‚£å¼ è¡¨æ˜¯"äººå·¥çº¦å®š"ï¼Œæ‰€ä»¥è½½å…¥æ—¶è¦æ ¡éªŒï¼ˆè§ loadLevelï¼‰ã€‚
+//  1. ÄÚÖÃµØÍ¼£ºÍòÒ» data\level1.txt ¶ªÁË£¬ÓÎÏ·»¹ÄÜÅÜÆğÀ´
+//     ÕâÊÇÊÖ»æµÄ 18 ĞĞ ¡Á 83 ÁĞ£¬Ã¿Ò»ĞĞ±ØĞëÊÇ 83 ¸ö×Ö·û£¬·ñÔò GameMap »á¾Ü¾øËü
 // =====================================================================
-static const int MAP_W = 83;
-static const int MAP_H = 18;
-static const int VIEW_W = 40;      // è§†å£å®½ï¼ˆæ ¼ï¼‰â†’ 80 åˆ— Ã· 2 å­—ç¬¦
-static const int VIEW_H = 18;      // è§†å£é«˜ï¼ˆè¡Œï¼‰â†’ å’Œåœ°å›¾ç­‰é«˜ï¼Œç«–å‘ä¸ç”¨æ»š
-static const char* MAP[MAP_H] = {
+static const char* BUILTIN[MAP_H] = {
     "###################################################################################",
     "#.................................................................................#",
     "#.................................................................................#",
@@ -42,136 +64,632 @@ static const char* MAP[MAP_H] = {
     "###################################################################################",
     "###################################################################################",
 };
-// è¿è¡Œæ—¶åœ°å½¢ï¼šå®ä½“è¢«æŠ½èµ°ï¼Œåªå‰© # = . E
-static char gMap[MAP_H][MAP_W + 1];
+
 // =====================================================================
-//  2. é¢œè‰²ä¸å¸§ç¼“å†²
+//  2. ÑÕÉ«ÓëÖ¡»º³å
+//
+//  ÎªÊ²Ã´ÒªÓĞÖ¡»º³å£ºÃ¿¸ö×Ö·û¶¼Ö±½Ó cout µÄ»°£¬Ò»Ö¡ÒªĞ´ÉÏÍò´Î£¬
+//  ÆÁÄ»»áÉÁ¡£ÏÈ°ÑÕûÖ¡Æ´½øÄÚ´æ£¬×îºóÒ»´ÎĞÔ write ³öÈ¥£¬²ÅÊÇ"²»ÉÁ"µÄ¹Ø¼ü¡£
 // =====================================================================
-static const int C_NONE = 0, C_WALL = 1, C_PLAT = 2, C_PLAYER = 3,
-C_ENEMY = 4, C_FLY = 5, C_GEM = 6, C_EXIT = 7,
-C_HUD = 8, C_WARN = 9;
+enum {
+    C_NONE = 0, C_WALL, C_PLAT, C_PLAYER, C_ENEMY,
+    C_FLY, C_GEM, C_EXIT, C_HUD, C_WARN
+};
+
+// Ã¿Ò»ÏîÊÇ ANSI ÑÕÉ«Âë£º90 »Ò 37 °× 96 ÁÁÇà 91 ÁÁºì 95 ÁÁ×Ï 93 ÁÁ»Æ 92 ÁÁÂÌ 97 ÁÁ°×
 static const char* COL[10] = {
     "0", "90", "37", "96", "91", "95", "93", "92", "97", "93"
 };
-static const int ROWS = VIEW_H + 4;      // 18 è¡Œç”»é¢ + 4 è¡Œ HUD = 22
-static const int COLS = VIEW_W * 2;      // 80 åˆ—
-static char          fb[ROWS][COLS];
-static unsigned char fc[ROWS][COLS];
-static void clearFB() {
+
+static const int HUD_ROWS = 4;
+static const int ROWS = VIEW_H + HUD_ROWS;   // 18 ĞĞ»­Ãæ + 4 ĞĞ HUD = 22
+static const int COLS = VIEW_W * 2;          // 80 ÁĞ
+
+static char          gFb[ROWS][COLS];
+static unsigned char gFc[ROWS][COLS];
+
+static void ClearFb()
+{
     for (int y = 0; y < ROWS; ++y)
-        for (int x = 0; x < COLS; ++x) { fb[y][x] = ' '; fc[y][x] = C_NONE; }
-}//æ¸…ç”»å¸ƒ
-static void put(int x, int y, char ch, int color) {
-    if (x < 0 || x >= COLS || y < 0 || y >= ROWS) return;   // å±å¹•å¤–å®‰é™ä¸¢å¼ƒ
-    fb[y][x] = ch;
-    fc[y][x] = (unsigned char)color;
+        for (int x = 0; x < COLS; ++x) { gFb[y][x] = ' '; gFc[y][x] = C_NONE; }
 }
-static void drawText(int row, const char* s, int color) {
+
+// Íù»­²¼ÉÏĞ´Ò»¸ö×Ö·û¡£ÆÁÄ»ÍâµÄ×ø±ê°²¾²¶ªÆú ¡ª¡ª ÕâÒ»ĞĞÊ¡µôÁËÎŞÊı´¦ if
+static void Put(int x, int y, char ch, int color)
+{
+    if (x < 0 || x >= COLS || y < 0 || y >= ROWS) return;
+    gFb[y][x] = ch;
+    gFc[y][x] = (unsigned char)color;
+}
+
+static void DrawText(int row, const char* s, int color)
+{
     if (row < 0 || row >= ROWS) return;
-    for (int i = 0; s[i] && i < COLS; ++i) put(i, row, s[i], color);
+    for (int i = 0; s[i] && i < COLS; ++i) Put(i, row, s[i], color);
 }
-// æ•´å¸§æ‹¼æˆä¸€ä¸ª stringï¼Œæœ€åä¸€æ¬¡æ€§å†™å‡ºï¼ˆä¸è¦æ¯ä¸ªå­—ç¬¦éƒ½ coutï¼‰
-static void flushFB() {
+
+// ÕûÖ¡Æ´³ÉÒ»¸ö×Ö·û´®£¬Ò»´ÎĞ´³ö
+static void FlushFb()
+{
     static string out;
     out.clear();
     out.reserve(ROWS * COLS * 6);
-    out += "\x1b[H";                       // å…‰æ ‡å›å·¦ä¸Šè§’
-    for (int y = 0; y < ROWS; ++y) {
+    out += "\x1b[H";                        // ¹â±ê»Øµ½×óÉÏ½Ç£¨¶ø²»ÊÇÇåÆÁ£¬ÇåÆÁ»áÉÁ£©
+
+    for (int y = 0; y < ROWS; ++y)
+    {
         int cur = -1;
-        for (int x = 0; x < COLS; ++x) {
-            int c = fc[y][x];
-            if (c != cur) {                // é¢œè‰²å˜åŒ–æ—¶æ‰å‘è½¬ä¹‰ç 
+        for (int x = 0; x < COLS; ++x)
+        {
+            int c = gFc[y][x];
+            if (c != cur)                   // Ö»ÓĞÑÕÉ«ÕæµÄ±äÁË²Å·¢×ªÒåÂë
+            {
                 out += "\x1b[";
                 out += COL[c];
                 out += "m";
                 cur = c;
             }
-            out += fb[y][x];
+            out += gFb[y][x];
         }
         out += "\x1b[0m\r\n";
     }
-    cout.write(out.data(), out.size());
-    cout.flush();
+    fwrite(out.data(), 1, out.size(), stdout);
+    fflush(stdout);
 }
+
 // =====================================================================
-//  3. åœ°å›¾æŸ¥è¯¢ï¼šå”¯ä¸€å…¥å£
-//     è¶Šç•Œä¸€å¾‹å½“å¢™ â€”â€” è¿™æ˜¯ç©å®¶é£ä¸å‡ºåœ°å›¾çš„æ ¹æœ¬ä¿è¯
+//  3. GameMap£º¹¹ÔìÓëÔØÈë
 // =====================================================================
-static char tileAt(int tx, int ty) {
-    if (tx < 0 || ty < 0 || tx >= MAP_W || ty >= MAP_H) return '#';
-    return gMap[ty][tx];
+GameMap::GameMap()
+{
+    for (int y = 0; y < MAP_H; ++y)
+        for (int x = 0; x < MAP_W; ++x)
+            grid_[y][x] = '.';
+    for (int y = 0; y < MAP_H; ++y) grid_[y][MAP_W] = '\0';
 }
-static bool solid(int tx, int ty) { return tileAt(tx, ty) == '#'; }
-static bool oneWay(int tx, int ty) { return tileAt(tx, ty) == '='; }
-// =====================================================================
-//  4. å®ä½“ä¸è½½å…¥
-// =====================================================================
-struct Gem { int x, y; bool taken; };
-struct Enemy { char kind; int x, y; };      // 'g' å·¡é€»æ€ª  'f' é£è¡Œæ€ª
-struct Body { float x, y, vx, vy, w, h; bool onGround; };
-static Gem   gGems[32];
-static int   gGemCount = 0, gGemLeft = 0;
-static Enemy gEnemies[16];
-static int   gEnemyCount = 0;
-static int   gSpawnX = 2, gSpawnY = 15;
-static bool loadLevel() {
-    gGemCount = gEnemyCount = 0;
-    gSpawnX = 2; gSpawnY = 15;
-    // ---- æ‹·è´ + è¡Œå®½æ ¡éªŒ ----
-    for (int y = 0; y < MAP_H; ++y) {
-        int len = (int)strlen(MAP[y]);
-        if (len != MAP_W) {
-            cout << "MAP ç¬¬ " << y << " è¡Œæœ‰ " << len
-                << " ä¸ªå­—ç¬¦ï¼Œåº”è¯¥æ˜¯ " << MAP_W << "\n";
-            return false;
-        }
-        strncpy_s(gMap[y], MAP[y], MAP_W);
-        gMap[y][MAP_W] = '\0';             // strncpy ä¸ä¿è¯è¡¥ '\0'
-    }
-    // ---- æŠ½å‡ºå®ä½“ï¼šæ ¼å­é‡Œå˜å› '.' ----
-    int spawns = 0;
-    for (int y = 0; y < MAP_H; ++y) {
-        for (int x = 0; x < MAP_W; ++x) {
-            char c = gMap[y][x];
-            if (c == '@') {
-                gSpawnX = x; gSpawnY = y; ++spawns;
-                gMap[y][x] = '.';
-            }
-            else if (c == 'o') {
-                if (gGemCount < 32) {
-                    gGems[gGemCount].x = x;
-                    gGems[gGemCount].y = y;
-                    gGems[gGemCount].taken = false;
-                    ++gGemCount;
-                }
-                else {
-                    cout << "å®çŸ³è¶…è¿‡ä¸Šé™ 32ï¼Œç¬¬ (" << x << "," << y << ") é¢—è¢«ä¸¢å¼ƒ\n";
-                }
-                gMap[y][x] = '.';
-            }
-            else if (c == 'g' || c == 'f') {
-                if (gEnemyCount < 16) {
-                    gEnemies[gEnemyCount].kind = c;
-                    gEnemies[gEnemyCount].x = x;
-                    gEnemies[gEnemyCount].y = y;
-                    ++gEnemyCount;
-                }
-                else {
-                    cout << "æ•Œäººè¶…è¿‡ä¸Šé™ 16ï¼Œ(" << x << "," << y << ") è¢«ä¸¢å¼ƒ\n";
-                }
-                gMap[y][x] = '.';
-            }
-            else if (c != '.' && c != '#' && c != '=' && c != 'E') {
-                cout << "ç¬¬ " << y + 1 << " è¡Œç¬¬ " << x + 1
-                    << " åˆ—: ä¸è®¤è¯†çš„å­—ç¬¦ '" << c << "'\n";
-                return false;
-            }
-        }
-    }
-    if (spawns != 1) {
-        cout << "'@' å¿…é¡»æœ‰ä¸”åªæœ‰ä¸€ä¸ªï¼Œç°åœ¨æœ‰ " << spawns << " ä¸ª\n";
+
+// ´Ó 18 ĞĞ×Ö·û´®ÔìµØÍ¼¡£²½ÖèºÍ D µÄ LevelLoader ÍêÈ«Ò»ÖÂ£º
+//   ¢Ù ÏÈĞ£Ñé£¨ĞĞÊı/ĞĞ¿í/·Ç·¨×Ö·û/³öÉúµã¸öÊı£©¡ª¡ªĞ£Ñé²»¹ı£¬Ò»¸ö×Ö·û¶¼²»Ìî
+//   ¢Ú ÔÙ³éÊµÌå£¨o g f @ ´ÓµØĞÎÀïÄÃ³öÀ´£¬¸ñ×Ó±ä»Ø '.'£©
+// ÕâÑù"°ë³ÉÆ·Êı¾İ"ÓÀÔ¶²»»áÁ÷½øÓÎÏ·¡£
+bool GameMap::FillFromLines(const vector<string>& lines, string& err)
+{
+    // ---- ¢Ù Ğ£Ñé ----
+    LevelChecker checker(MAP_W, MAP_H);
+    vector<LevelError> errs;
+    checker.Check(lines, errs);
+    if (CountFatal(errs) > 0)
+    {
+        err = FormatErrors(errs);
         return false;
     }
-    gGemLeft = gGemCount;
+
+    // ---- ¢Ú ¿½±´µØĞÎ + ³éÊµÌå ----
+    w_ = MAP_W;
+    h_ = MAP_H;
+    gems_.clear();
+    enemies_.clear();
+    exitCount_ = 0;
+    spawnX_ = 2;
+    spawnY_ = 15;
+
+    for (int y = 0; y < MAP_H; ++y)
+    {
+        for (int x = 0; x < MAP_W; ++x)
+        {
+            char c = lines[y][x];
+            grid_[y][x] = c;
+
+            if (c == '@')
+            {
+                spawnX_ = x;
+                spawnY_ = y;
+                grid_[y][x] = '.';          // ³öÉúµãÖ»ÊÇ¸ö±ê¼Ç£¬²»ÊÇµØĞÎ
+            }
+            else if (c == 'o')
+            {
+                Gem g;
+                g.x = x;
+                g.y = y;
+                g.taken = false;
+                gems_.push_back(g);
+                grid_[y][x] = '.';
+            }
+            else if (c == 'g' || c == 'f')
+            {
+                Enemy e;
+                e.kind = c;
+                e.x = (float)x;
+                e.y = (float)y;
+                e.baseY = (float)y;
+                e.dir = (x % 2 == 0) ? 1 : -1;   // ×óÓÒ´í¿ª£¬»­Ãæ²»´ô°å
+                enemies_.push_back(e);
+                grid_[y][x] = '.';
+            }
+            else if (c == 'E')
+            {
+                ++exitCount_;                // ³ö¿ÚÁôÔÚµØĞÎÀï£¬äÖÈ¾Ê±Ö±½Ó¿´µÃµ½
+            }
+        }
+        grid_[y][MAP_W] = '\0';
+    }
+
+    BuildView();
     return true;
+}
+
+void GameMap::BuildView()
+{
+    rowPtrs_.clear();
+    rowPtrs_.reserve(MAP_H);
+    for (int y = 0; y < MAP_H; ++y) rowPtrs_.push_back(grid_[y]);
+
+    view_.w = w_;
+    view_.h = h_;
+    view_.rows = rowPtrs_.data();       // Ö¸ÏòÎÒÃÇ×Ô¼ºÎ¬»¤µÄÖ¸Õë±í
+}
+
+// ¶ÁÎÄ¼ş¡£¶Á²»µ½¾ÍÍË»ØÄÚÖÃµØÍ¼£¬²¢¸æËßµ÷ÓÃ·½Ô­Òò¡£
+bool GameMap::Load(const string& path, string& err)
+{
+    if (!path.empty())
+    {
+        LevelLoader loader(MAP_W, MAP_H);
+        LevelData lv;
+        vector<LevelError> errs;
+        if (loader.Load(path, lv, errs) && lv.Usable())
+        {
+            // LevelData ÀïÊµÌåÒÑ¾­³éºÃ¡¢ĞĞÒ²Ğ£Ñé¹ıÁË£¬Ö±½Ó°á½ø×Ô¼ºµÄÊı×é
+            w_ = lv.w;
+            h_ = lv.h;
+            gems_.clear();
+            enemies_.clear();
+            exitCount_ = lv.exitCount;
+            spawnX_ = lv.spawnX;
+            spawnY_ = lv.spawnY;
+
+            for (int y = 0; y < MAP_H; ++y)
+            {
+                for (int x = 0; x < MAP_W; ++x)
+                    grid_[y][x] = (x < (int)lv.rows[y].size()) ? lv.rows[y][x] : '.';
+                grid_[y][MAP_W] = '\0';
+            }
+
+            for (size_t i = 0; i < lv.gems.size(); ++i)
+            {
+                Gem g;
+                g.x = lv.gems[i].x;
+                g.y = lv.gems[i].y;
+                g.taken = false;
+                gems_.push_back(g);
+            }
+            for (size_t i = 0; i < lv.enemies.size(); ++i)
+            {
+                Enemy e;
+                e.kind = lv.enemies[i].kind;
+                e.x = (float)lv.enemies[i].x;
+                e.y = (float)lv.enemies[i].y;
+                e.baseY = (float)e.y;
+                e.dir = (i % 2 == 0) ? 1 : -1;
+                enemies_.push_back(e);
+            }
+
+            BuildView();
+            err = "ÒÑÔØÈë " + path;
+            return true;
+        }
+
+        // ÎÄ¼şÔÚ¡¢µ«ÄÚÈİÓĞ´í£º°Ñ D µÄĞ£Ñé±¨¸æÔ­Ñù´ø³öÈ¥£¬·½±ã¶¨Î»
+        err = "µØÍ¼ÎÄ¼şÓĞÎÊÌâ£º" + FormatErrors(errs);
+    }
+    else
+    {
+        err = "Ã»ÓĞÖ¸¶¨µØÍ¼ÎÄ¼ş";
+    }
+
+    // ÍËÂ·£ºÄÚÖÃµØÍ¼
+    string err2;
+    if (LoadBuiltIn(err2)) return true;
+    err += "£»ÄÚÖÃµØÍ¼Ò²²»¿ÉÓÃ£º" + err2;
+    return false;
+}
+
+bool GameMap::LoadBuiltIn(string& err)
+{
+    vector<string> lines;
+    for (int y = 0; y < MAP_H; ++y) lines.push_back(string(BUILTIN[y]));
+    return FillFromLines(lines, err);
+}
+
+// =====================================================================
+//  4. ²éÑ¯Èı¼şÌ×
+//
+//  Ô½½çÒ»ÂÉµ±Ç½ ¡ª¡ª ÕâÊÇÍæ¼Ò·É²»³öµØÍ¼µÄ¸ù±¾±£Ö¤£¬Ò²ÊÇÎïÀí²ã¸Ò"±Õ×ÅÑÛ¾¦
+//  ÍùÇ°×ß"µÄÇ°Ìá£ºËü²»ÓÃ×Ô¼ºÅĞ¶Ï±ß½ç£¬ÎÊµØÍ¼¾ÍĞĞ¡£
+// =====================================================================
+char GameMap::TileAt(int x, int y) const
+{
+    if (x < 0 || y < 0 || x >= w_ || y >= h_) return '#';
+    return grid_[y][x];
+}
+
+bool GameMap::IsSolid(int x, int y) const { return TileAt(x, y) == '#'; }
+bool GameMap::IsOneWay(int x, int y) const { return TileAt(x, y) == '='; }
+
+int GameMap::GemLeft() const
+{
+    int n = 0;
+    for (size_t i = 0; i < gems_.size(); ++i)
+        if (!gems_[i].taken) ++n;
+    return n;
+}
+
+// ³Ô±¦Ê¯£ºÍæ¼ÒºĞ×Ó£¨B µÄÎïÀíºĞ£¬±ÈÌùÍ¼Õ­Ò»µãµÄÄÇÒ»¸ö£©ºÍ±¦Ê¯¸ñ×ÓÓĞ½»¼¯¾ÍËã³Ôµ½
+int GameMap::CollectGems(float x, float y, float w, float h)
+{
+    int got = 0;
+    for (size_t i = 0; i < gems_.size(); ++i)
+    {
+        Gem& g = gems_[i];
+        if (g.taken) continue;
+        if (AabbOverlap(x, y, w, h, (float)g.x, (float)g.y, 1.0f, 1.0f))
+        {
+            g.taken = true;
+            ++got;
+        }
+    }
+    return got;
+}
+
+// µĞÈË¸üĞÂ
+//   'g' Ñ²Âß£º×ßµ½Ç½±ß¡¢»òÕßÇ°ÃæÊÇĞüÑÂ¾Í×ªÉí ¡ª¡ª ²»µô¿ÓÊÇËüµÄ»ù±¾ĞŞÑø
+//   'f' ·ÉĞĞ£ººá×ÅÀ´»Ø·É£¬Í¬Ê±ÓÃÕıÏÒÉÏÏÂ¸¡¶¯£¬´©Ç½²»ÊÜÏŞÖÆ
+void GameMap::UpdateEnemies(float dt, float gravitySpeed)
+{
+    (void)gravitySpeed;
+    for (size_t i = 0; i < enemies_.size(); ++i)
+    {
+        Enemy& e = enemies_[i];
+        e.t += dt;
+
+        if (e.kind == 'g')
+        {
+            float nx = (float)e.x + e.dir * 3.0f * dt;      // 3 ¸ñ/Ãë
+            // ¿´"ÉíÌåÇ°ÑØ"ÄÇÒ»¸ñ£ºÏòÓÒ×ß¾Í¿´ÓÒ±ßÑØ£¬Ïò×ó×ß¾Í¿´×ó±ßÑØ
+            int probeX = (e.dir > 0) ? (int)floor(nx + 0.99f) : (int)floor(nx);
+            bool blocked = IsSolid(probeX, (int)floor(e.y));
+            bool cliff = !IsSolid(probeX, (int)floor(e.y) + 1) && !IsOneWay(probeX, (int)floor(e.y) + 1);
+            if (blocked || cliff) { e.dir = -e.dir; continue; }
+            e.x = nx;
+        }
+        else // 'f'
+        {
+            float nx = (float)e.x + e.dir * 2.5f * dt;
+            int probeX = (e.dir > 0) ? (int)floor(nx + 0.99f) : (int)floor(nx);
+            if (IsSolid(probeX, (int)floor(e.y))) { e.dir = -e.dir; }
+            else { e.x = nx; }
+
+            // ÉÏÏÂ¸¡¶¯£º·ù¶È 1.5 ¸ñ£¬ÖÜÆÚÔ¼ 3 Ãë
+            e.y = e.baseY + sinf(e.t * 2.0f) * 1.5f;
+        }
+    }
+}
+
+// ²Èµ½³ö¿ÚÁËÂğ£¿×¢Òâ£º±¦Ê¯Ã»³ÔÍêµÄÊ±ºò³ö¿Ú²»ÈÏ ¡ª¡ª ÕâÊÇ¹Ø¿¨Éè¼ÆÉÏµÄ"Ëø"
+bool GameMap::AtExit(float x, float y, float w, float h) const
+{
+    if (GemLeft() > 0) return false;
+
+    int x0 = (int)floor(x), x1 = (int)floor(x + w - 0.001f);
+    int y0 = (int)floor(y), y1 = (int)floor(y + h - 0.001f);
+    for (int ty = y0; ty <= y1; ++ty)
+        for (int tx = x0; tx <= x1; ++tx)
+            if (TileAt(tx, ty) == 'E') return true;
+    return false;
+}
+
+// =====================================================================
+//  5. ÉãÏñ»ú
+//
+//  ÆÁÄ»Ö»ÓĞ 40 ¸ñ¿í£¬µØÍ¼ÓĞ 83 ¸ñ£¬ËùÒÔ¾µÍ·±ØĞë¸ú×ÅÈË×ß¡£
+//  ¹æÔòºÜ¼òµ¥£ºÈÃÈË¾¡Á¿´ıÔÚÆÁÄ»ÖĞ¼ä£»µ½ÁËµØÍ¼±ßÔµ¾ÍÍ£×¡£¨²»Â¶³öºÚ±ß£©¡£
+// =====================================================================
+struct Camera {
+    int left = 0;
+    int top  = 0;
+
+    void Follow(float px, float py)
+    {
+        int x = (int)floor(px) - VIEW_W / 2;
+        int y = (int)floor(py) - VIEW_H / 2;
+        // ¼ĞÔÚÁ½¸ö±ß½çÖ®¼ä£ºClamp(x, 0, MAP_W - VIEW_W)
+        if (x < 0) x = 0;
+        if (x > MAP_W - VIEW_W) x = MAP_W - VIEW_W;
+        if (y < 0) y = 0;
+        if (y > MAP_H - VIEW_H) y = MAP_H - VIEW_H;
+        left = x;
+        top  = y;
+    }
+};
+
+// =====================================================================
+//  6. äÖÈ¾»ıÄ¾
+//
+//  »­Ãæ = µØĞÎ£¨µ×É«£©¡ú ±¦Ê¯ ¡ú µĞÈË ¡ú Íæ¼Ò ¡ú HUD£¨¸ÇÔÚ×îÉÏÃæ£©¡£
+//  Õâ¸öË³Ğò¾ÍÊÇ"Ë­¸Ãµ²×¡Ë­"µÄ´ğ°¸¡£
+// =====================================================================
+static void DrawWorld(const GameMap& map, const Camera& cam)
+{
+    for (int sy = 0; sy < VIEW_H; ++sy)
+    {
+        int ty = cam.top + sy;
+        for (int sx = 0; sx < VIEW_W; ++sx)
+        {
+            int tx = cam.left + sx;
+            char c = map.TileAt(tx, ty);
+
+            char ch = ' ';
+            int  color = C_NONE;
+            switch (c)
+            {
+            case '#': ch = '#';    color = C_WALL;   break;
+            case '=': ch = '=';    color = C_PLAT;   break;
+            case 'E': ch = 'E';    color = C_EXIT;   break;
+            default:  ch = ' ';    color = C_NONE;   break;
+            }
+            // Ã¿¸ñĞ´Á½±é£ºÖÕ¶Ë×Ö·ûÊÇ 1:2 µÄ³¤·½ĞÎ£¬Ğ´Á½±é±ÈÀı²Å½Ó½üÕı·½ĞÎ
+            Put(sx * 2, sy, ch, color);
+            Put(sx * 2 + 1, sy, ch, color);
+        }
+    }
+}
+
+// °ÑÒ»¸ö"¸ñ×ø±ê"µÄÊµÌå»­µ½ÆÁÄ»ÉÏ£¨ÊµÌåÊÇ¸¡µãÎ»ÖÃ£¬È¡Õûµ½¸ñ£©
+static void DrawEntity(const Camera& cam, int tx, int ty, char ch, int color)
+{
+    int sx = tx - cam.left;
+    int sy = ty - cam.top;
+    if (sx < 0 || sx >= VIEW_W || sy < 0 || sy >= VIEW_H) return;   // ÆÁÄ»Íâ²»»­
+    Put(sx * 2, sy, ch, color);
+    Put(sx * 2 + 1, sy, ch, color);
+}
+
+// =====================================================================
+//  7. RunsGame ÓÃµ½µÄÊäÈë
+//
+//  ÎªÊ²Ã´²»ÔÚÕâÀï¶Á conio£º
+//    ÎïÀíÊÇ 60 ´Î/ÃëµÄ¹Ì¶¨²½³¤£¬¼üÅÌÊÂ¼şÈ´ÊÇ²»¶¨Ê±µÄ¡£
+//    ËùÒÔÃ¿Ö¡Ö»"²ÉÑù"Ò»´Î°´¼ü×´Ì¬£¬·­Òë³É B µÄ Input ½á¹¹£¬
+//    ÓÉËüÈ¥¾ö¶¨ÕâÒ»Ö¡ÔõÃ´¶¯¡£ÊäÈëºÍÎïÀí¾ÍÕâÑù½âñîÁË¡£
+// =====================================================================
+static Input ReadInput(bool& quit, bool& restart)
+{
+    Input in{};
+
+    // GetAsyncKeyState ·µ»ØÖµµÄ×î¸ßÎ»ÊÇ 1 ±íÊ¾"Õı°´×Å"
+    auto down = [](int vk) { return (GetAsyncKeyState(vk) & 0x8000) != 0; };
+
+    in.left       = down('A') || down(VK_LEFT);
+    in.right      = down('D') || down(VK_RIGHT);
+    in.jumpHeld   = down(VK_SPACE) || down('W') || down(VK_UP);
+
+    // ±ßÑØ¼ì²â£ºÕâÒ»Ö¡°´×Å¡¢ÉÏÒ»Ö¡Ã»°´£¬²ÅËã"¸Õ°´ÏÂ"¡£
+    // ÎªÊ²Ã´²»ÄÜÖ±½ÓÓÃ"°´×Å"£ºÌøÔ¾ºÍ³å´ÌÊÇ"´¥·¢Ò»´Î"µÄ¶¯×÷£¬
+    // Èç¹û°´×¡Ã¿Ò»Ö¡¶¼´¥·¢£¬ÈË¾Í»áÒ»Ö±µ¯¡¢Ò»Ö±³å¡£
+    static bool lastSpace = false;
+    static bool lastShift = false;
+    in.jumpPressed = in.jumpHeld && !lastSpace;
+    in.dashPressed = down(VK_SHIFT) && !lastShift;
+    lastSpace = in.jumpHeld;
+    lastShift = down(VK_SHIFT);
+
+    if (down('Q')) quit = true;
+    if (down('R')) restart = true;
+    return in;
+}
+
+// =====================================================================
+//  8. ÕûºÏ£ºRunGame
+//
+//  Õâ¸öº¯ÊıÊÇ"×Ü×°³µ¼ä"£¬°ÑËÄ¸öÈËĞ´µÄÁã¼ş×°³ÉÒ»Ì¨»úÆ÷£º
+//     µØÍ¼£¨ÎÒ£©  + Íæ¼ÒÓëÎïÀí£¨B£©  + ÊäÈë²ÉÑù£¨ÕâÀï£©  + äÖÈ¾£¨ÕâÀï£¬C ¿ÉÌæ»»£©
+//
+//  Ñ­»·½á¹¹ÊÇ±ê×¼µÄ"¹Ì¶¨²½³¤ + ¿É±ääÖÈ¾"£º
+//     ÎïÀíÓÀÔ¶ÒÔ 1/60 ÃëÎªÒ»²½£¬²»¹ÜÄãµÄµçÄÔÅÜ¶à¿ì£»
+//     äÖÈ¾ÔòÃ¿Ö¡Ò»´Î¡£ÕâÑùµÍÅä»úÆ÷ÉÏÓÎÏ·ÊÇ"±ä¿¨"£¬¶ø²»ÊÇ"±äÂı"¡£
+// =====================================================================
+static void ScreenInit()
+{
+    // ´ò¿ª ANSI ×ªÒåĞòÁĞÖ§³Ö£¨Win10 ÒÔºóµÄ¿ØÖÆÌ¨Ä¬ÈÏ¹Ø×Å£©
+    HANDLE h = GetStdHandle(STD_OUTPUT_HANDLE);
+    DWORD mode = 0;
+    if (GetConsoleMode(h, &mode))
+        SetConsoleMode(h, mode | 0x0004 /*ENABLE_VIRTUAL_TERMINAL_PROCESSING*/);
+
+    SetConsoleOutputCP(936);    // ±¾¹¤³ÌµÄÖĞÎÄÊÇ GBK
+    SetConsoleTitleA("ÖÕ¶ËÆïÊ¿");
+    system("cls");
+}
+
+static void HideCursor(bool hide)
+{
+    HANDLE h = GetStdHandle(STD_OUTPUT_HANDLE);
+    CONSOLE_CURSOR_INFO info;
+    if (GetConsoleCursorInfo(h, &info))
+    {
+        info.bVisible = hide ? FALSE : TRUE;
+        SetConsoleCursorInfo(h, &info);
+    }
+}
+
+// Ò»ÆÁ HUD¡£·ÅÔÚÕâÀï¶ø²»ÊÇ²ğ³É C µÄÄ£¿é£¬ÊÇÒòÎªËüĞèÒª"±¾¾Ö×´Ì¬"£º
+// ±¦Ê¯Êı¡¢ÓÃÊ±¡¢ËÀÍö´ÎÊı¡£ÕâĞ©×´Ì¬ÏÖÔÚ¶¼ÔÚ RunGame µÄ¾Ö²¿±äÁ¿Àï¡£
+static void DrawHud(const GameMap& map, int gems, int deaths, float seconds,
+                    const char* msg, bool win)
+{
+    char line[128];
+
+    snprintf(line, sizeof(line), " ÖÕ¶ËÆïÊ¿  ±¦Ê¯ %d/%d   ÓÃÊ± %.1fs   Ê§Îó %d",
+             gems, map.GemTotal(), seconds, deaths);
+    DrawText(VIEW_H, line, C_HUD);
+
+    DrawText(VIEW_H + 1,
+             " A/D ÒÆ¶¯   SPACE Ìø   SHIFT ³å´Ì   R ÖØÀ´   Q ÍË³ö", C_NONE);
+
+    DrawText(VIEW_H + 2, msg, win ? C_EXIT : C_WARN);
+
+    if (map.GemLeft() == 0)
+        DrawText(VIEW_H + 3, " ±¦Ê¯¼¯ÆëÁË£¡È¥×îÓÒ±ßµÄ E ³ö¿Ú", C_EXIT);
+    else
+        DrawText(VIEW_H + 3, " ÏÈ°Ñ 'o' È«²¿ÊÕ¼¯£¬³ö¿Ú²Å»á´ò¿ª", C_NONE);
+}
+
+// ËÀÍö/Ê¤ÀûÊ±µÄĞ¡Í£¶Ù£¬±ÜÃâ"Ò»Ö¡Ìø¹ı"Ê²Ã´¶¼¿´²»¼û
+static void Pause(int ms)
+{
+    Sleep(ms);
+}
+
+int RunGame()
+{
+    ScreenInit();
+    HideCursor(true);
+
+    string err;
+    GameMap map;
+    if (!map.Load("data\\level1.txt", err))
+    {
+        HideCursor(false);
+        printf("\n[´íÎó] µØÍ¼ÔØÈëÊ§°Ü£º\n%s\n", err.c_str());
+        printf("°´ÈÎÒâ¼ü·µ»Ø²Ëµ¥...\n");
+        return 1;
+    }
+
+    Player player;
+    player.body.x = (float)map.SpawnX();
+    player.body.y = (float)map.SpawnY() - (PLAYER_H - 1.0f);   // ÈÃ½Å¸ÕºÃÕ¾ÔÚ¸ñ×ÓÉÏ
+
+    int   deaths  = 0;
+    float seconds = 0.0f;
+    int   gems    = 0;
+    char  msg[128] = "ÊÕ¼¯È«²¿±¦Ê¯£¬È»ºó×ßµ½ E";
+
+    Camera cam;
+    cam.Follow(player.body.x, player.body.y);
+
+    bool quit = false;
+    bool restart = false;
+    bool win = false;
+
+    auto last = chrono::steady_clock::now();
+    float acc = 0.0f;
+
+    while (!quit && !win)
+    {
+        // ---- 1. ÊäÈë£¨Ã¿Ö¡Ò»´Î£©----
+        Input in = ReadInput(quit, restart);
+        if (restart) break;
+
+        // ---- 2. ÎïÀí£¨¹Ì¶¨²½³¤£©----
+        auto now = chrono::steady_clock::now();
+        float frame = chrono::duration<float>(now - last).count();
+        last = now;
+        if (frame > 0.20f) frame = 0.20f;    // ÇĞ´°¿Ú»ØÀ´Ê±±ğÒ»´Î²¹ 10 Ãë
+        acc += frame;
+
+        while (acc >= STEP)
+        {
+            player.Update(in, map.View(), STEP);
+            map.UpdateEnemies(STEP);
+            seconds += STEP;
+
+            // ³Ô±¦Ê¯
+            int got = map.CollectGems(player.body.x, player.body.y,
+                                      player.body.w, player.body.h);
+            if (got > 0)
+            {
+                gems += got;
+                snprintf(msg, sizeof(msg), "³Ôµ½±¦Ê¯ x%d£¨»¹Ê£ %d£©", got, map.GemLeft());
+            }
+
+            // ×²µĞÈË
+            for (int i = 0; i < map.EnemyTotal(); ++i)
+            {
+                const Enemy& e = map.EnemyAt(i);
+                if (!e.alive) continue;
+                if (!AabbOverlap(player.body.x, player.body.y, player.body.w, player.body.h,
+                                 e.x + 0.1f, e.y + 0.1f, 0.8f, 0.8f)) continue;
+                if (player.Invulnerable()) continue;
+
+                ++deaths;
+                player.body.x = (float)map.SpawnX();
+                player.body.y = (float)map.SpawnY() - (PLAYER_H - 1.0f);
+                player.body.vx = 0.0f;
+                player.body.vy = 0.0f;
+                // ¸´»îºó¸ø 1 ÃëÎŞµĞ£º·ñÔòµĞÈËÕıºÃÍ£ÔÚ³öÉúµãÉÏÊ±£¬
+                // Ã¿Ò»Ö¡¶¼»á"ÓÖ×²Ò»´Î"£¬Ò»²½¶¼×ß²»³öÈ¥£¨Õâ¾ÍÊÇ×Ô²âÊ±¿Õ×ªµÄÔ­Òò£©
+                player.invuln = 1.0f;
+                snprintf(msg, sizeof(msg), "±»×²ÁË£¡»Øµ½³öÉúµã£¨Ê§Îó %d£©", deaths);
+                break;
+            }
+
+            // µ½³ö¿Ú
+            if (map.AtExit(player.body.x, player.body.y, player.body.w, player.body.h))
+            {
+                win = true;
+                acc = 0.0f;
+                break;
+            }
+
+            acc -= STEP;
+        }
+
+        // ---- 3. äÖÈ¾ ----
+        cam.Follow(player.body.x, player.body.y);
+
+        ClearFb();
+        DrawWorld(map, cam);
+
+        for (int i = 0; i < map.GemTotal(); ++i)
+        {
+            const Gem& g = map.GemAt(i);
+            if (!g.taken) DrawEntity(cam, g.x, g.y, 'o', C_GEM);
+        }
+        for (int i = 0; i < map.EnemyTotal(); ++i)
+        {
+            const Enemy& e = map.EnemyAt(i);
+            if (!e.alive) continue;
+            DrawEntity(cam, (int)floor(e.x), (int)floor(e.y), e.kind, e.kind == 'g' ? C_ENEMY : C_FLY);
+        }
+        DrawEntity(cam, (int)floor(player.body.x + 0.1f),
+                   (int)floor(player.body.y + 0.1f), '@', C_PLAYER);
+
+        DrawHud(map, gems, deaths, seconds, msg, win);
+        FlushFb();
+
+        Sleep(1);   // ±ğ°ÑÒ»¿Å CPU ºËÅÜÂú
+    }
+
+    // ---- 4. ½áÊø»­Ãæ ----
+    if (win)
+    {
+        for (int i = 3; i > 0; --i)
+        {
+            ClearFb();
+            char line[128];
+            snprintf(line, sizeof(line), "Í¨¹Ø£¡ÓÃÊ± %.1fs£¬Ê§Îó %d ´Î", seconds, deaths);
+            DrawText(10, "========================================", C_EXIT);
+            DrawText(11, "            Í¨  ¹Ø", C_EXIT);
+            DrawText(12, line, C_EXIT);
+            DrawText(13, "========================================", C_EXIT);
+            snprintf(line, sizeof(line), "             %d Ãëºó»Øµ½±êÌâ", i);
+            DrawText(15, line, C_NONE);
+            FlushFb();
+            Pause(1000);
+        }
+    }
+
+    HideCursor(false);
+    system("cls");
+    return 0;
 }
