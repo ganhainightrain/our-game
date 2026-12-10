@@ -63,30 +63,6 @@
     <ClInclude Include="include\tuning.h">
       <Filter>头文件</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\大作业\大作业\common.h">
-      <Filter>头文件</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\大作业\大作业\dbg.h">
-      <Filter>头文件</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\大作业\大作业\fx.h">
-      <Filter>头文件</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\大作业\大作业\hud.h">
-      <Filter>头文件</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\大作业\大作业\input.h">
-      <Filter>头文件</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\大作业\大作业\menu.h">
-      <Filter>头文件</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\大作业\大作业\render.h">
-      <Filter>头文件</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\大作业\大作业\save.h">
-      <Filter>头文件</Filter>
-    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="src\main.cpp">
@@ -138,24 +114,6 @@
       <Filter>源文件</Filter>
     </ClCompile>
     <ClCompile Include="src\b_phys\skills.cpp">
-      <Filter>源文件</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\大作业\大作业\fx.cpp">
-      <Filter>源文件</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\大作业\大作业\hud.cpp">
-      <Filter>源文件</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\大作业\大作业\input.cpp">
-      <Filter>源文件</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\大作业\大作业\menu.cpp">
-      <Filter>源文件</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\大作业\大作业\render.cpp">
-      <Filter>源文件</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\大作业\大作业\save.cpp">
       <Filter>源文件</Filter>
     </ClCompile>
   </ItemGroup>
