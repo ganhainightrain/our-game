@@ -147,6 +147,14 @@
     </Manifest>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClInclude Include="..\..\大作业\大作业\common.h" />
+    <ClInclude Include="..\..\大作业\大作业\dbg.h" />
+    <ClInclude Include="..\..\大作业\大作业\fx.h" />
+    <ClInclude Include="..\..\大作业\大作业\hud.h" />
+    <ClInclude Include="..\..\大作业\大作业\input.h" />
+    <ClInclude Include="..\..\大作业\大作业\menu.h" />
+    <ClInclude Include="..\..\大作业\大作业\render.h" />
+    <ClInclude Include="..\..\大作业\大作业\save.h" />
     <ClInclude Include="include\abilities.h" />
     <ClInclude Include="include\campaign.h" />
     <ClInclude Include="include\warden.h" />
@@ -166,6 +174,12 @@
     <ClInclude Include="include\tuning.h" />
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="..\..\大作业\大作业\fx.cpp" />
+    <ClCompile Include="..\..\大作业\大作业\hud.cpp" />
+    <ClCompile Include="..\..\大作业\大作业\input.cpp" />
+    <ClCompile Include="..\..\大作业\大作业\menu.cpp" />
+    <ClCompile Include="..\..\大作业\大作业\render.cpp" />
+    <ClCompile Include="..\..\大作业\大作业\save.cpp" />
     <ClCompile Include="src\main.cpp" />
     <ClCompile Include="src\micro_light.cpp" />
     <ClCompile Include="src\campaign.cpp" />
