@@ -1,59 +1,59 @@
 #pragma once
 // ---------------------------------------------------------------
-// debug.h   D1 / D ¸ºÔğ
-// µ÷ÊÔÃüÁî£º-god / -tp / -give / -boxes / -fps
+// debug.h   D1 / D è´Ÿè´£
+// è°ƒè¯•å‘½ä»¤ï¼š-god / -tp / -give / -boxes / -fps
 //
-// ÈıÌõÉè¼ÆÔ¼Êø£¨ÒÔºó¸ÄÕâ¸öÎÄ¼şÊ±²»ÒªÆÆ»µ£©£º
-//   1. ²» include <windows.h>£¬²»ÈÏÊ¶ Game / Player / Body / TileMap¡£
-//   2. ÓÎÏ·°Ñ"×´Ì¬"Î¹½øÀ´£¬ÕâÀïÖ»»Ø"Êı¾İ"¡£ÓÚÊÇ debug.cpp ²»ÒÀÀµµØÍ¼£¬
-//      Ã»ÓĞ Map.cpp Ò²ÄÜ±àÒë¡¢ÄÜµ¥²â¡¢ÄÜÅÜ¡£
-//   3. ÔËĞĞÊ±´òÓ¡µÄ×Ö·û´®È«²¿ ASCII - ¿ØÖÆÌ¨´úÂëÒ³ 936 ÏÂÖĞÎÄ»áÂÒÂë¡£
+// ä¸‰æ¡è®¾è®¡çº¦æŸï¼ˆä»¥åæ”¹è¿™ä¸ªæ–‡ä»¶æ—¶ä¸è¦ç ´åï¼‰ï¼š
+//   1. ä¸ include <windows.h>ï¼Œä¸è®¤è¯† Game / Player / Body / TileMapã€‚
+//   2. æ¸¸æˆæŠŠ"çŠ¶æ€"å–‚è¿›æ¥ï¼Œè¿™é‡Œåªå›"æ•°æ®"ã€‚äºæ˜¯ debug.cpp ä¸ä¾èµ–åœ°å›¾ï¼Œ
+//      æ²¡æœ‰ Map.cpp ä¹Ÿèƒ½ç¼–è¯‘ã€èƒ½å•æµ‹ã€èƒ½è·‘ã€‚
+//   3. è¿è¡Œæ—¶æ‰“å°çš„å­—ç¬¦ä¸²å…¨éƒ¨ ASCII - æ§åˆ¶å°ä»£ç é¡µ 936 ä¸‹ä¸­æ–‡ä¼šä¹±ç ã€‚
 // ---------------------------------------------------------------
 
 #include <chrono>
 
 struct DebugFlags {
-    bool god = false;   // -god          ÎŞµĞ
-    bool boxes = false;   // -boxes        »­Åö×²ºĞ
-    bool fps = false;   // -fps          ÏÔÊ¾Ö¡ÂÊ
-    int  giveN = 0;       // -give [N]     ¸ø N °ÑÔ¿³×£¨Ê¡ÂÔ N ¾ÍÊÇ 1£©
-    int  tpX = -1;      // -tp X Y       ´«ËÍµ½¸ñ×ø±ê£»-1 ±íÊ¾Ã»Ö¸¶¨
+    bool god = false;   // -god          æ— æ•Œ
+    bool boxes = false;   // -boxes        ç”»ç¢°æ’ç›’
+    bool fps = false;   // -fps          æ˜¾ç¤ºå¸§ç‡
+    int  giveN = 0;       // -give [N]     ç»™ N æŠŠé’¥åŒ™ï¼ˆçœç•¥ N å°±æ˜¯ 1ï¼‰
+    int  tpX = -1;      // -tp X Y       ä¼ é€åˆ°æ ¼åæ ‡ï¼›-1 è¡¨ç¤ºæ²¡æŒ‡å®š
     int  tpY = -1;
-    int  runFrames = 0;   // --frames N    ÅÜ N Ö¡ºóÍË³ö£¨×Ô¶¯²âÊÔÓÃ£©
+    int  runFrames = 0;   // --frames N    è·‘ N å¸§åé€€å‡ºï¼ˆè‡ªåŠ¨æµ‹è¯•ç”¨ï¼‰
 };
 
-// È«×éÖ»¶Á¡£Ö»ÓĞ debug Ä£¿é½âÎö²ÎÊı¡¢ºÍ F1..F3 ÈÈ¼ü»áĞ´Ëü¡£
+// å…¨ç»„åªè¯»ã€‚åªæœ‰ debug æ¨¡å—è§£æå‚æ•°ã€å’Œ F1..F3 çƒ­é”®ä¼šå†™å®ƒã€‚
 extern DebugFlags gDebug;
 
 enum class DebugParse { Ok, Help, Error };
 
-// ½âÎö argv¡£Error Ê± err Àï·ÅÒ»¾ä¸øÈË¿´µÄ»°£¨²»´ø»»ĞĞ£©¡£
-// ½øÀ´ÏÈÇå¿Õ out£¬ËùÒÔÊ§°Ü²»»áÁôÏÂ"°ë½Ø×´Ì¬"¡£
+// è§£æ argvã€‚Error æ—¶ err é‡Œæ”¾ä¸€å¥ç»™äººçœ‹çš„è¯ï¼ˆä¸å¸¦æ¢è¡Œï¼‰ã€‚
+// è¿›æ¥å…ˆæ¸…ç©º outï¼Œæ‰€ä»¥å¤±è´¥ä¸ä¼šç•™ä¸‹"åŠæˆªçŠ¶æ€"ã€‚
 DebugParse DebugParseArgs(int argc, char** argv, DebugFlags& out,
     char* err, int errCap);
 
 void DebugPrintUsage(const char* exeName);
 void DebugPrintState(const DebugFlags& f);
 
-// -tp µÄÂäµØ£º´Ó (wantX,wantY) ÆğÂİĞıÍùÍâÕÒÒ»¸ñÄÜÕ¾µÄµØ·½¡£
-// ÕÒ²»µ½£¨8 ¸ñÄÚÈ«ÊÇÇ½£©·µ»Ø false£¬µ÷ÓÃ·½±£³ÖÔ­Î»¡£
+// -tp çš„è½åœ°ï¼šä» (wantX,wantY) èµ·èºæ—‹å¾€å¤–æ‰¾ä¸€æ ¼èƒ½ç«™çš„åœ°æ–¹ã€‚
+// æ‰¾ä¸åˆ°ï¼ˆ8 æ ¼å†…å…¨æ˜¯å¢™ï¼‰è¿”å› falseï¼Œè°ƒç”¨æ–¹ä¿æŒåŸä½ã€‚
 typedef bool (*DebugBlockedFn)(int tileX, int tileY, void* user);
 bool DebugFindFreeTile(DebugBlockedFn blocked, void* user,
     int mapW, int mapH,
     int wantX, int wantY,
     int& outX, int& outY);
 
-// -boxes£ºÖ»Ëã¡¢²»»­¡£¸øÄãÒ»´®ÆÁÄ»¸ñ×ø±ê£¬Äã×Ô¼º put()¡£
-// ÕâÑùËüÄÜµ¥²â£¬Ò²²»ÒÀÀµäÖÈ¾²ã¡£
-struct DebugRect { float x, y, w, h; };          // ÊÀ½ç×ø±ê£¨tile Îªµ¥Î»£©
-struct DebugCell { int sx, sy; char ch; };      // ÆÁÄ»¸ñ×ø±ê + ×Ö·û
+// -boxesï¼šåªç®—ã€ä¸ç”»ã€‚ç»™ä½ ä¸€ä¸²å±å¹•æ ¼åæ ‡ï¼Œä½ è‡ªå·± put()ã€‚
+// è¿™æ ·å®ƒèƒ½å•æµ‹ï¼Œä¹Ÿä¸ä¾èµ–æ¸²æŸ“å±‚ã€‚
+struct DebugRect { float x, y, w, h; };          // ä¸–ç•Œåæ ‡ï¼ˆtile ä¸ºå•ä½ï¼‰
+struct DebugCell { int sx, sy; char ch; };      // å±å¹•æ ¼åæ ‡ + å­—ç¬¦
 
-// °Ñ rect µÄÍâ¿ò»»Ëã³ÉÆÁÄ»¸ñ£¬²Ã¼ôµ½ [0,viewW) x [0,viewH)£¬
-// ×î¶àĞ´ cap ¸ö£¬·µ»ØÊµ¼ÊĞ´ÈëÊıÁ¿¡£
+// æŠŠ rect çš„å¤–æ¡†æ¢ç®—æˆå±å¹•æ ¼ï¼Œè£å‰ªåˆ° [0,viewW) x [0,viewH)ï¼Œ
+// æœ€å¤šå†™ cap ä¸ªï¼Œè¿”å›å®é™…å†™å…¥æ•°é‡ã€‚
 int DebugRectOutline(const DebugRect& r, int camX, int viewW, int viewH,
     DebugCell* cells, int cap);
 
-// -fps£º0.5 ÃëÒ»¸öÍ³¼Æ´°¿Ú£¬´°¿ÚÄÚ²»±¨Êı¾ÍÑØÓÃÉÏÒ»´ÎµÄ¡£
+// -fpsï¼š0.5 ç§’ä¸€ä¸ªç»Ÿè®¡çª—å£ï¼Œçª—å£å†…ä¸æŠ¥æ•°å°±æ²¿ç”¨ä¸Šä¸€æ¬¡çš„ã€‚
 struct FpsCounter {
     std::chrono::steady_clock::time_point t0{};
     int   frames = 0;
@@ -63,5 +63,5 @@ struct FpsCounter {
 void DebugFpsFrame(FpsCounter& c);
 void DebugFpsText(const FpsCounter& c, char* buf, int cap);
 
-// F1 Ö¡ÂÊ / F2 Åö×²ºĞ / F3 ÎŞµĞ¡£·µ»Ø true ±íÊ¾Õâ¸ö¼ü¹éÎÒ¹Ü¡£
+// F1 å¸§ç‡ / F2 ç¢°æ’ç›’ / F3 æ— æ•Œã€‚è¿”å› true è¡¨ç¤ºè¿™ä¸ªé”®å½’æˆ‘ç®¡ã€‚
 bool DebugHotkey(int vk, DebugFlags& f);

@@ -11,8 +11,8 @@ namespace {
 
     bool Is(const char* a, const char* b) { return std::strcmp(a, b) == 0; }
 
-    // ÑÏ¸ñÕûÊı£º¾Ü¾ø "12abc"¡¢""¡¢Òç³ö¡£·¶Î§ÍâÒ²ËãÊ§°Ü ¡ª¡ª ÕâÑù
-    // "-tp 9999 3" ºÍ "-tp 12" ÄÜ±¨³öÁ½Ìõ²»Í¬µÄ´í¡£
+    // ä¸¥æ ¼æ•´æ•°ï¼šæ‹’ç» "12abc"ã€""ã€æº¢å‡ºã€‚èŒƒå›´å¤–ä¹Ÿç®—å¤±è´¥ â€”â€” è¿™æ ·
+    // "-tp 9999 3" å’Œ "-tp 12" èƒ½æŠ¥å‡ºä¸¤æ¡ä¸åŒçš„é”™ã€‚
     bool ParseInt(const char* s, int& out, int lo, int hi) {
         if (!s || !*s) return false;
         char* end = nullptr;
@@ -35,8 +35,8 @@ namespace {
 
 DebugParse DebugParseArgs(int argc, char** argv, DebugFlags& out,
     char* err, int errCap) {
-    // ÏÈÔÜÔÚ±¾µØ£¬ÕûÌõÃüÁî½âÎö³É¹¦²Å½»¸øµ÷ÓÃ·½¡£ÕâÑùÖĞÍ¾±¨´íÊ±
-    // out ÈÔÊÇÈ«¹ØµÄÄ¬ÈÏÖµ£¬²»»áÓĞ"°ë½ØÅäÖÃ"´ø½øÓÎÏ·¡£
+    // å…ˆæ”’åœ¨æœ¬åœ°ï¼Œæ•´æ¡å‘½ä»¤è§£ææˆåŠŸæ‰äº¤ç»™è°ƒç”¨æ–¹ã€‚è¿™æ ·ä¸­é€”æŠ¥é”™æ—¶
+    // out ä»æ˜¯å…¨å…³çš„é»˜è®¤å€¼ï¼Œä¸ä¼šæœ‰"åŠæˆªé…ç½®"å¸¦è¿›æ¸¸æˆã€‚
     out = DebugFlags{};
     DebugFlags f;
     if (err && errCap > 0) err[0] = '\0';
@@ -54,7 +54,7 @@ DebugParse DebugParseArgs(int argc, char** argv, DebugFlags& out,
 
         if (Is(a, "-give")) {
             int n = 1;
-            // Ö»ÓĞÏÂÒ»¸ö token ÊÇÊı×Ö²Å³ÔµôËü£¬·ñÔò "-give -god" ÀïµÄ -god ÈÔÈ»ÉúĞ§
+            // åªæœ‰ä¸‹ä¸€ä¸ª token æ˜¯æ•°å­—æ‰åƒæ‰å®ƒï¼Œå¦åˆ™ "-give -god" é‡Œçš„ -god ä»ç„¶ç”Ÿæ•ˆ
             if (i + 1 < argc && argv[i + 1] && argv[i + 1][0] != '-') {
                 if (!ParseInt(argv[i + 1], n, 1, 999))
                     return Fail(err, errCap, "-give needs a count 1..999, got '%s'", argv[i + 1]);
@@ -139,7 +139,7 @@ bool DebugFindFreeTile(DebugBlockedFn blocked, void* user,
     for (int r = 1; r <= kMaxRing; ++r) {
         for (int dy = -r; dy <= r; ++dy) {
             for (int dx = -r; dx <= r; ++dx) {
-                // Ö»×ßÕâÒ»È¦µÄ±ßÔµ
+                // åªèµ°è¿™ä¸€åœˆçš„è¾¹ç¼˜
                 if (dx != -r && dx != r && dy != -r && dy != r) continue;
                 if (freeAt(wantX + dx, wantY + dy)) {
                     outX = wantX + dx;

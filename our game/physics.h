@@ -1,27 +1,22 @@
-#ifndef PHYSICS_H
-#define PHYSICS_H
-
+#pragma once
+// Preserve the original aggregate order: x,y,vx,vy,w,h,onGround.
 struct Body {
-    float x, y;       // 左上角，单位：格
-    float vx, vy;     // 格/秒
-    float w, h;
-    bool  onGround;   // 每帧由 GroundProbe 重算，别在别处乱置
+    float x = 0, y = 0, vx = 0, vy = 0, w = 0.8f, h = 1.8f;
+    bool onGround = false;
 };
-
+// Non-owning view: every row must contain at least w characters.
 struct TileMapView {
     int w, h;
-    const char* const* rows;          // rows[y][x]
-    char at(int tx, int ty) const {   // 越界一律当墙
-        if (!rows) return '#';
-        if (tx < 0 || tx >= w || ty < 0 || ty >= h) return '#';
-        return rows[ty][tx];
+    const char* const* rows;
+    char at(int x, int y) const {
+        if (!rows || x < 0 || x >= w || y < 0 || y >= h || !rows[y]) return '#';
+        return rows[y][x];
     }
 };
-
 bool OverlapSolid(const TileMapView&, float x, float y, float w, float h);
 bool GroundProbe(const TileMapView&, const Body&);
+// Call X before Y. Swept scans prevent high-speed tunnelling.
 void MoveX(const TileMapView&, Body&, float dx);
-void MoveY(const TileMapView&, Body&, float dy);
+void MoveY(const TileMapView&, Body&, float dy, bool oneWayAllowed = true);
 bool AabbOverlap(float ax, float ay, float aw, float ah,
-    float bx, float by, float bw, float bh);
-#endif // !PHYSICS_H
+                 float bx, float by, float bw, float bh);
