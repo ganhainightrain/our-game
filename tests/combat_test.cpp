@@ -106,6 +106,51 @@ void CombatTests() {
     CHECK(Near(chargeStart, charger.body.x));
     for (int i=0;i<24;++i) charger.Update(p,m,STEP);
     CHECK(charger.body.x < chargeStart - 1);
+
+    TestMap lateData;
+    const auto lateMap = lateData.View();
+    Player target;
+    target.Reset(5,17.2f);
+    Shooter standard(10,18), reinforced(10,18);
+    reinforced.Reinforce();
+    reinforced.Reinforce();
+    CHECK(reinforced.hp == standard.hp+2 && reinforced.hp==reinforced.maxHp);
+    const auto shotInterval = [&](Shooter& enemy) {
+        int first = -1;
+        bool observed = false;
+        for (int frame = 0; frame < 250; ++frame) {
+            const bool warning = enemy.Telegraph();
+            enemy.Update(target,lateMap,STEP);
+            observed |= enemy.Telegraph();
+            if (!warning || enemy.Telegraph()) continue;
+            if (first < 0) first = frame;
+            else return observed ? frame-first : 0;
+        }
+        return 0;
+    };
+    const int standardInterval = shotInterval(standard);
+    const int reinforcedInterval = shotInterval(reinforced);
+    CHECK(reinforcedInterval > 0 && standardInterval-reinforcedInterval >= 17);
+    reinforced.bullets[0] = {target.body,true,1};
+    Enemy* firing[]{&reinforced};
+    CHECK(Combat::Resolve(target,firing,1,lateMap).playerHurt && target.hp==target.maxHp-2);
+    target.Reset(5,17.2f);
+    Charger eliteCharge(10,18);
+    eliteCharge.Reinforce();
+    eliteCharge.Update(target,lateMap,STEP);
+    CHECK(eliteCharge.Telegraph() && eliteCharge.ContactPower()==ENEMY_ATK);
+    for (int i=0;i<30 && eliteCharge.Telegraph();++i) eliteCharge.Update(target,lateMap,STEP);
+    CHECK(eliteCharge.body.vx < -11);
+    target.DebugSetPos(eliteCharge.body.x,17.2f);
+    Enemy* charging[]{&eliteCharge};
+    CHECK(Combat::Resolve(target,charging,1,lateMap).playerHurt && target.hp==target.maxHp-2);
+    target.Reset(17,17.2f);
+    Walker earlyPatrol(10,18), latePatrol(10,18);
+    latePatrol.Reinforce();
+    earlyPatrol.Update(target,lateMap,STEP);
+    latePatrol.Update(target,lateMap,STEP);
+    CHECK(earlyPatrol.body.vx < 0 && latePatrol.body.vx > WALK_SPEED);
+
     // Deterministic 20-minute simulation and bounded enemy updates.
     Walker a(15,18), b(15,18); Flyer f(20,5); Shooter s(30,18);
     const auto start=std::chrono::steady_clock::now();

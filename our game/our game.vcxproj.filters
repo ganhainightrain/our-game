@@ -6,6 +6,9 @@
     <Filter Include="资源文件"><UniqueIdentifier>{67DA6AB6-F800-4c08-8B7A-83BB121AAD01}</UniqueIdentifier></Filter>
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="include\abilities.h"><Filter>头文件</Filter></ClInclude>
+    <ClInclude Include="include\campaign.h"><Filter>头文件</Filter></ClInclude>
+    <ClInclude Include="include\warden.h"><Filter>头文件</Filter></ClInclude>
     <ClInclude Include="include\combat.h"><Filter>头文件</Filter></ClInclude>
     <ClInclude Include="include\debug.h"><Filter>头文件</Filter></ClInclude>
     <ClInclude Include="include\debug_settings.h"><Filter>头文件</Filter></ClInclude>
@@ -24,6 +27,8 @@
   <ItemGroup>
     <ClCompile Include="src\main.cpp"><Filter>源文件</Filter></ClCompile>
     <ClCompile Include="src\micro_light.cpp"><Filter>源文件</Filter></ClCompile>
+    <ClCompile Include="src\campaign.cpp"><Filter>源文件</Filter></ClCompile>
+    <ClCompile Include="src\b_phys\warden.cpp"><Filter>源文件</Filter></ClCompile>
     <ClCompile Include="src\map.cpp"><Filter>源文件</Filter></ClCompile>
     <ClCompile Include="src\physics.cpp"><Filter>源文件</Filter></ClCompile>
     <ClCompile Include="src\level.cpp"><Filter>源文件</Filter></ClCompile>

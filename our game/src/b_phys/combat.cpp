@@ -20,12 +20,12 @@ bool LineClear(const TileMapView& m, float x0, float y0, float x1, float y1) {
     float nx = dx == 0 ? 1e30f : (dx > 0 ? x + 1 - x0 : x0 - x) * tx;
     float ny = dy == 0 ? 1e30f : (dy > 0 ? y + 1 - y0 : y0 - y) * ty;
     for (;;) {
-        if (m.at(x, y) == '#') return false;
+        if (SolidTile(m.at(x, y))) return false;
         if (x == endX && y == endY) return true;
         if (y == endY || (x != endX && nx < ny)) { x += sx; nx += tx; }
         else if (x == endX || ny < nx) { y += sy; ny += ty; }
         else {
-            if (m.at(x + sx, y) == '#' || m.at(x, y + sy) == '#') return false;
+            if (SolidTile(m.at(x + sx, y)) || SolidTile(m.at(x, y + sy))) return false;
             x += sx; y += sy; nx += tx; ny += ty;
         }
     }
@@ -34,6 +34,10 @@ void Feedback::AddImpact(Impact impact) {
     if (impactCount < static_cast<int>(impacts.size())) impacts[impactCount++] = impact;
 }
 void Feedback::Hit(Enemy& e, int power, int direction, ImpactKind kind) {
+    if (!e.Vulnerable()) {
+        AddImpact({e.body.x + e.body.w / 2, e.body.y + e.body.h / 2, 0, ImpactKind::Block});
+        return;
+    }
     const int damage = std::min(e.hp, Damage(power, e.def));
     e.OnHit(damage, direction);
     ++hits;
@@ -51,20 +55,19 @@ Feedback Resolve(Player& p, Enemy* const* enemies, int count, const TileMapView&
             LineClear(m, p.body.x + p.body.w / 2, hit.y + hit.h / 2,
                       e->body.x + e->body.w / 2, e->body.y + e->body.h / 2)) {
             e->lastAttack = p.AttackId();
-            result.Hit(*e, PLAYER_ATK + (p.Combo() == 2 ? 1 : 0), p.AttackFacing(), ImpactKind::Slash);
+            result.Hit(*e, p.MeleePower() + (p.Combo() == 2 ? 1 : 0), p.AttackFacing(), ImpactKind::Slash);
         }
     }
     for (int i = 0; i < count && p.Alive(); ++i) {
         Enemy* e = enemies[i];
         if (!e || !e->Alive()) continue;
-        if (e->hurtTime <= 0 && Overlap(p.body, e->body))
-            result.playerHurt |= p.Hurt(Damage(e->atk, PLAYER_DEF), e->body.x + e->body.w / 2);
-        if (auto* shooter = dynamic_cast<Shooter*>(e)) {
-            for (auto& b : shooter->bullets) {
-                if (b.active && Overlap(p.body, b.body)) {
-                    result.playerHurt |= p.Hurt(Damage(e->atk, PLAYER_DEF), b.body.x);
-                    b.active = false;
-                }
+        if (Overlap(p.body, e->body))
+            result.playerHurt |= p.Hurt(Damage(e->ContactPower(), PLAYER_DEF), e->body.x + e->body.w / 2);
+        for (auto& b : e->Projectiles()) {
+            if (b.active && Overlap(p.body, b.body)) {
+                const int attack = b.attackOverride > 0 ? b.attackOverride : e->ProjectilePower();
+                result.playerHurt |= p.Hurt(Damage(attack, PLAYER_DEF), b.body.x);
+                b.active = false;
             }
         }
     }

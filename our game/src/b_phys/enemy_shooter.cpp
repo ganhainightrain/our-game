@@ -4,13 +4,15 @@
 #include <cmath>
 void Shooter::Update(const Player& p, const TileMapView& m, float dt) {
     if (!Alive() || dt <= 0) return;
+    const float speed = Reinforced() ? BULLET_SPEED * 1.20f : BULLET_SPEED;
+    const float range = Reinforced() ? 9.5f : BULLET_RANGE;
     // Fixed capacity: no allocations or container growth in Update.
     for (auto& b : bullets) {
         if (!b.active) continue;
-        const float step = std::min(BULLET_SPEED * dt, b.remaining);
+        const float step = std::min(speed * dt, b.remaining);
         const float oldX = b.body.x, oldY = b.body.y;
-        const float dx = b.body.vx / BULLET_SPEED * step;
-        const float dy = b.body.vy / BULLET_SPEED * step;
+        const float dx = b.body.vx / speed * step;
+        const float dy = b.body.vy / speed * step;
         MoveX(m, b.body, dx);
         MoveY(m, b.body, dy, false);
         b.remaining -= step;
@@ -28,7 +30,7 @@ void Shooter::Update(const Player& p, const TileMapView& m, float dt) {
     const float px = p.body.x + p.body.w / 2, py = p.body.y + p.body.h / 2;
     const float dx = px - sx, dy = py - sy, distance = std::hypot(dx, dy);
     if (windup <= 0) {
-        if (!p.Alive() || distance <= 0.001f || distance > BULLET_RANGE || cooldown > 0 ||
+        if (!p.Alive() || distance <= 0.001f || distance > range || cooldown > 0 ||
             !Combat::LineClear(m, sx, sy, px, py)) return;
         direction = dx >= 0 ? 1 : -1;
         aimX = dx / distance; aimY = dy / distance;
@@ -37,12 +39,11 @@ void Shooter::Update(const Player& p, const TileMapView& m, float dt) {
     }
     windup -= dt;
     if (windup > 0) return;
-    cooldown = SHOT_INTERVAL;
+    cooldown = Reinforced() ? 1.20f : SHOT_INTERVAL;
     for (auto& b : bullets) {
         if (b.active) continue;
-        b.body = Body{sx - 0.1f, sy - 0.1f, aimX * BULLET_SPEED,
-                      aimY * BULLET_SPEED, 0.2f, 0.2f, false};
-        b.active = true; b.remaining = BULLET_RANGE;
+        b = {Body{sx - 0.1f, sy - 0.1f, aimX * speed,
+                  aimY * speed, 0.2f, 0.2f, false},true,range};
         break;
     }
 }

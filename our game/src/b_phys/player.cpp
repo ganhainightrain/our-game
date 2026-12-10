@@ -59,7 +59,7 @@ void Player::Update(const Input& in, const TileMapView& m, float dt) {
     if (body.onGround) airJumpReady = false;
     coyote = body.onGround ? COYOTE : Tick(coyote, dt);
     jumpBuf = in.jumpPressed ? JUMP_BUF : Tick(jumpBuf, dt);
-    dashBuffer = in.dashPressed ? ACTION_BUFFER : Tick(dashBuffer, dt);
+    dashBuffer = in.dashPressed && Has(abilities, Ability::Dash) ? ACTION_BUFFER : Tick(dashBuffer, dt);
     attackBuffer = in.attackPressed ? ACTION_BUFFER : Tick(attackBuffer, dt);
     if (hurtTime <= 0 && !dashing) {
         const int dir = static_cast<int>(in.right) - static_cast<int>(in.left);
@@ -75,7 +75,7 @@ void Player::Update(const Input& in, const TileMapView& m, float dt) {
         body.vx = std::clamp(body.vx, -MAX_VX, MAX_VX);
         if (jumpBuf > 0 && coyote > 0) {
             body.vy = -JUMP_V; jumpBuf = coyote = 0; body.onGround = false;
-            airJumpReady = true;
+            airJumpReady = Has(abilities, Ability::AirJump);
         } else if (in.jumpPressed && airJumpReady) {
             body.vy = -AIR_JUMP_V; jumpBuf = 0;
             airJumpReady = false; tookAirJump = true;
@@ -84,8 +84,8 @@ void Player::Update(const Input& in, const TileMapView& m, float dt) {
         if (dashBuffer > 0 && dashCd <= 0 &&
             (attackTime <= 0 || AttackElapsed() >= ATK_WINDUP + ATK_ACTIVE - 0.00001f)) {
             attackTime = attackBuffer = dashBuffer = 0; comboQueued = false;
-            dashing = true; dashTime = DASH_TIME; dashCd = DASH_CD;
-            invuln = std::max(invuln, DASH_IFRAME); body.vy = 0;
+            dashing = true; dashTime = DashDuration(); dashCd = DASH_CD;
+            invuln = std::max(invuln, dashTime); body.vy = 0;
         }
         if (attackBuffer > 0 && !dashing) {
             if (attackTime <= 0) { StartAttack(1); attackBuffer = 0; }
@@ -96,7 +96,7 @@ void Player::Update(const Input& in, const TileMapView& m, float dt) {
     }
     if (dashing) {
         body.vx = facing * DASH_SPEED;
-        MoveX(m, body, body.vx * std::min(dt, dashTime));
+        MoveX(m, body, body.vx * std::min(dt, dashTime), Has(abilities, Ability::Dash));
         dashTime = Tick(dashTime, dt);
         if (body.vx == 0) { dashTime = 0; dashing = false; }
     } else {
@@ -105,7 +105,7 @@ void Player::Update(const Input& in, const TileMapView& m, float dt) {
         if (body.onGround && jumpBuf > 0 && hurtTime <= 0) {
             body.vy = in.jumpHeld ? -JUMP_V : CUT_VY;
             body.onGround = false; coyote = jumpBuf = 0;
-            airJumpReady = true;
+            airJumpReady = Has(abilities, Ability::AirJump);
         }
     }
     if (attackTime > 0) {

@@ -8,7 +8,7 @@ bool OverlapSolid(const TileMapView& m, float x, float y, float w, float h) {
     if (w <= 0 || h <= 0) return false;
     for (int ty = Cell(y + SKIN); ty <= Cell(y + h - SKIN); ++ty)
         for (int tx = Cell(x + SKIN); tx <= Cell(x + w - SKIN); ++tx)
-            if (m.at(tx, ty) == '#') return true;
+            if (SolidTile(m.at(tx, ty))) return true;
     return false;
 }
 bool GroundProbe(const TileMapView& m, const Body& b) {
@@ -17,21 +17,25 @@ bool GroundProbe(const TileMapView& m, const Body& b) {
     const int row = Cell(bottom + 0.05f);
     if (bottom > row + SKIN) return false; // No grounding inside one-way tiles.
     for (int x = Cell(b.x + SKIN); x <= Cell(b.x + b.w - SKIN); ++x)
-        if (m.at(x, row) == '#' || m.at(x, row) == '=') return true;
+        if (SolidTile(m.at(x, row)) || m.at(x, row) == '=') return true;
     return false;
 }
-void MoveX(const TileMapView& m, Body& b, float dx) {
+void MoveX(const TileMapView& m, Body& b, float dx, bool phaseCurtain) {
     if (!std::isfinite(dx) || dx == 0) return;
     const float target = b.x + dx;
     const int top = Cell(b.y + SKIN), bottom = Cell(b.y + b.h - SKIN);
+    const auto blocked = [&](int x, int y) {
+        const char tile = m.at(x, y);
+        return SolidTile(tile) && !(phaseCurtain && tile == '~');
+    };
     if (dx > 0) {
         for (int x = Cell(b.x + b.w - SKIN); x <= Cell(target + b.w - SKIN); ++x)
             for (int y = top; y <= bottom; ++y)
-                if (m.at(x, y) == '#') { b.x = x - b.w; b.vx = 0; return; }
+                if (blocked(x, y)) { b.x = x - b.w; b.vx = 0; return; }
     } else {
         for (int x = Cell(b.x + SKIN); x >= Cell(target + SKIN); --x)
             for (int y = top; y <= bottom; ++y)
-                if (m.at(x, y) == '#') { b.x = static_cast<float>(x + 1); b.vx = 0; return; }
+                if (blocked(x, y)) { b.x = static_cast<float>(x + 1); b.vx = 0; return; }
     }
     b.x = target;
 }
@@ -44,14 +48,14 @@ void MoveY(const TileMapView& m, Body& b, float dy, bool oneWayAllowed) {
         for (int y = Cell(prevBottom - SKIN); y <= Cell(target + b.h - SKIN); ++y)
             for (int x = left; x <= right; ++x) {
                 const char c = m.at(x, y);
-                if (c == '#' || (oneWayAllowed && c == '=' && prevBottom <= y + SKIN)) {
+                if (SolidTile(c) || (oneWayAllowed && c == '=' && prevBottom <= y + SKIN)) {
                     b.y = y - b.h; b.vy = 0; b.onGround = true; return;
                 }
             }
     } else {
         for (int y = Cell(b.y + SKIN); y >= Cell(target + SKIN); --y)
             for (int x = left; x <= right; ++x)
-                if (m.at(x, y) == '#') { b.y = static_cast<float>(y + 1); b.vy = 0; return; }
+                if (SolidTile(m.at(x, y))) { b.y = static_cast<float>(y + 1); b.vy = 0; return; }
     }
     b.y = target;
 }

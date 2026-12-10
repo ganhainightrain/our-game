@@ -1,4 +1,5 @@
 #include "game_debug.h"
+#include "campaign.h"
 
 #include <cmath>
 #include <cstdio>
@@ -51,6 +52,13 @@ DebugParse DebugParseArgs(int argc, char** argv, DebugFlags& out,
         if (Is(a, "-god")) { f.god = true; continue; }
         if (Is(a, "-boxes")) { f.boxes = true; continue; }
         if (Is(a, "-fps")) { f.fps = true; continue; }
+        if (Is(a, "--all-abilities")) { f.allAbilities = true; continue; }
+        if (Is(a, "--sandbox")) { f.sandbox = true; continue; }
+        if (Is(a, "--room")) {
+            if (i + 1 >= argc || !ParseInt(argv[++i], f.room, 1, Campaign::Rooms))
+                return Fail(err, errCap, "--room expects a room number 1..11", nullptr);
+            continue;
+        }
 
         if (Is(a, "-give")) {
             int n = 1;
@@ -103,6 +111,9 @@ void DebugPrintUsage(const char* exeName) {
     std::printf("  -give [N]       give N keys (default 1)\n");
     std::printf("  -tp X Y         teleport to tile X,Y (snaps to nearby free tile)\n");
     std::printf("  --frames N      run N frames then quit (automated check)\n");
+    std::printf("  --room 1..%-4d  debug start in a campaign region\n", Campaign::Rooms);
+    std::printf("  --all-abilities unlock campaign abilities for debugging\n");
+    std::printf("  --sandbox       launch the original single-map practice mode\n");
     std::printf("  -h, --help      show this help\n");
     std::printf("\nKeys: F1 fps   F2 boxes   F3 god\n");
     std::printf("Example: %s --frames 600 -fps -boxes > shot.txt\n", exeName ? exeName : "game.exe");
@@ -208,6 +219,7 @@ bool DebugHotkey(int vk, DebugFlags& f) {
     case 0x70: f.fps = !f.fps;   return true;   // F1
     case 0x71: f.boxes = !f.boxes; return true;   // F2
     case 0x72: f.god = !f.god;   return true;   // F3
+    case 0x73: f.diagnostics = !f.diagnostics; return true; // F4
     default:   return false;
     }
 }

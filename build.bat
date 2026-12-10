@@ -11,14 +11,14 @@ call "%VSROOT%\Common7\Tools\VsDevCmd.bat" -arch=x64 >nul
 if errorlevel 1 exit /b 1
 :ready
 if not exist build mkdir build
-set "SOURCES="our game\src\physics.cpp" "our game\src\b_phys\player.cpp" "our game\src\b_phys\combat.cpp" "our game\src\b_phys\enemy.cpp" "our game\src\b_phys\enemy_shooter.cpp" "our game\src\b_phys\skills.cpp""
+set "SOURCES="our game\src\physics.cpp" "our game\src\b_phys\player.cpp" "our game\src\b_phys\combat.cpp" "our game\src\b_phys\enemy.cpp" "our game\src\b_phys\enemy_shooter.cpp" "our game\src\b_phys\skills.cpp" "our game\src\campaign.cpp" "our game\src\b_phys\warden.cpp""
 if /i "%~1"=="test" goto test
 if /i "%~1"=="vs" goto vs
 if /i "%~1"=="tools-test" goto tools_test
 cl /nologo /std:c++20 /EHsc /W4 /utf-8 /O2 /I"our game\include" /Fo"build\\" %SOURCES% "our game\src\d_tools\game_debug.cpp" "our game\src\main.cpp" "our game\src\micro_light.cpp" "our game\src\map.cpp" "our game\src\level.cpp" "our game\src\editor.cpp" "our game\src\debug.cpp" "our game\src\debug_settings.cpp" "our game\src\replay.cpp" /Fe"build\micro_light.exe" /link user32.lib
 exit /b %errorlevel%
 :test
-cl /nologo /std:c++20 /EHsc /W4 /utf-8 /Od /Zi /I"our game\include" /Itests /Fo"build\\" %SOURCES% tests\test_main.cpp tests\physics_test.cpp tests\player_test.cpp tests\combat_test.cpp /Fe"build\b_tests.exe" /Fd"build\b_tests.pdb"
+cl /nologo /std:c++20 /EHsc /W4 /utf-8 /Od /Zi /I"our game\include" /Itests /Fo"build\\" %SOURCES% tests\test_main.cpp tests\physics_test.cpp tests\player_test.cpp tests\combat_test.cpp tests\campaign_test.cpp /Fe"build\b_tests.exe" /Fd"build\b_tests.pdb"
 if errorlevel 1 exit /b 1
 build\b_tests.exe
 exit /b %errorlevel%

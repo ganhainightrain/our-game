@@ -147,6 +147,9 @@
     </Manifest>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClInclude Include="include\abilities.h" />
+    <ClInclude Include="include\campaign.h" />
+    <ClInclude Include="include\warden.h" />
     <ClInclude Include="include\combat.h" />
     <ClInclude Include="include\debug.h" />
     <ClInclude Include="include\debug_settings.h" />
@@ -165,6 +168,8 @@
   <ItemGroup>
     <ClCompile Include="src\main.cpp" />
     <ClCompile Include="src\micro_light.cpp" />
+    <ClCompile Include="src\campaign.cpp" />
+    <ClCompile Include="src\b_phys\warden.cpp" />
     <ClCompile Include="src\map.cpp" />
     <ClCompile Include="src\physics.cpp" />
     <ClCompile Include="src\level.cpp" />

@@ -13,10 +13,13 @@ struct TileMapView {
         return rows[y][x];
     }
 };
+constexpr bool SolidTile(char tile) {
+    return tile == '#' || tile == '~' || tile == 'X' || tile == 'G';
+}
 bool OverlapSolid(const TileMapView&, float x, float y, float w, float h);
 bool GroundProbe(const TileMapView&, const Body&);
 // Call X before Y. Swept scans prevent high-speed tunnelling.
-void MoveX(const TileMapView&, Body&, float dx);
+void MoveX(const TileMapView&, Body&, float dx, bool phaseCurtain = false);
 void MoveY(const TileMapView&, Body&, float dy, bool oneWayAllowed = true);
 bool AabbOverlap(float ax, float ay, float aw, float ah,
                  float bx, float by, float bw, float bh);

@@ -20,6 +20,8 @@ struct DebugFlags {
     int  tpX = -1;      // -tp X Y       传送到格坐标；-1 表示没指定
     int  tpY = -1;
     int  runFrames = 0;   // --frames N    跑 N 帧后退出（自动测试用）
+    int  room = 0;        // --room selects a campaign region
+    bool allAbilities = false, sandbox = false, diagnostics = false;
 };
 
 // 全组只读。只有 debug 模块解析参数、和 F1..F3 热键会写它。
