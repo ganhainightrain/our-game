@@ -20,7 +20,9 @@
 #include <span>
 #include <string_view>
 #include "skills.h"
-#include "debug.h"
+#include "game_debug.h"
+#include "level.h"
+#include "micro_light.h"
 using namespace std;
 // =====================================================================
 //  1. 地图数据
@@ -52,6 +54,7 @@ static const char* MAP[MAP_H] = {
 };
 // 运行时地形：实体被抽走，只剩 # = . E
 static char gMap[MAP_H][MAP_W + 1];
+static int gMapWidth = MAP_W;
 // =====================================================================
 //  2. 颜色与帧缓冲
 // =====================================================================
@@ -160,7 +163,7 @@ static void flushFB(HANDLE output, bool console) {
 //     越界一律当墙 —— 这是玩家飞不出地图的根本保证
 // =====================================================================
 static char tileAt(int tx, int ty) {
-    if (tx < 0 || ty < 0 || tx >= MAP_W || ty >= MAP_H) return '#';
+    if (tx < 0 || ty < 0 || tx >= gMapWidth || ty >= MAP_H) return '#';
     return gMap[ty][tx];
 }
 
@@ -176,9 +179,23 @@ static int   gGemCount = 0, gGemLeft = 0;
 static EnemySpawn gEnemies[MAX_ENEMIES];
 static int   gEnemyCount = 0;
 static int   gSpawnX = 2, gSpawnY = 15;
-static bool loadLevel() {
+static bool loadLevel(const LevelData* editedLevel) {
     gGemCount = gEnemyCount = 0;
     gSpawnX = 2; gSpawnY = 15;
+    gMapWidth = editedLevel ? editedLevel->w : MAP_W;
+    if (editedLevel) {
+        static_assert(LEVEL_W <= MAP_W && LEVEL_H == MAP_H);
+        static_assert(LEVEL_MAX_GEMS <= std::size(gGems) && LEVEL_MAX_ENEMIES <= MAX_ENEMIES);
+        for (int y = 0; y < MAP_H; ++y)
+            std::copy_n(editedLevel->rows[y].c_str(), editedLevel->w + 1, gMap[y]);
+        gSpawnX = editedLevel->spawnX;
+        gSpawnY = editedLevel->spawnY;
+        for (const auto& gem : editedLevel->gems) gGems[gGemCount++] = {gem.x, gem.y, false};
+        for (const auto& enemy : editedLevel->enemies)
+            gEnemies[gEnemyCount++] = {enemy.kind, enemy.x, enemy.y};
+        gGemLeft = gGemCount;
+        return true;
+    }
     // ---- 拷贝 + 行宽校验 ----
     for (int y = 0; y < MAP_H; ++y) {
         int len = (int)strlen(MAP[y]);
@@ -354,7 +371,7 @@ struct Viewport {
 
 void DrawTerrain(const Viewport& view) {
     const int sx = view.tileWidth, sy = view.tileHeight;
-    const int right = std::min(MAP_W, (view.left + columns + sx - 1) / sx);
+    const int right = std::min(gMapWidth, (view.left + columns + sx - 1) / sx);
     const int bottom = std::min(MAP_H, (view.top + hudStart() - 1 + sy - 1) / sy);
     for (int y = view.top / sy; y < bottom; ++y) {
         for (int x = view.left / sx; x < right; ++x) {
@@ -651,15 +668,34 @@ void DrawHud(const Player& player, const PlayerSkills& skills, int remaining, bo
     if (gDebug.god) drawText(hud + 4, L"无敌已开启", C_GEM, columns - 12);
 }
 }
-int main(int argc, char** argv) {
+int RunMicroLight(int argc, char** argv, const std::string& levelPath) {
     char error[160]{};
     const auto parsed = DebugParseArgs(argc, argv, gDebug, error, sizeof(error));
-    if (parsed == DebugParse::Help) { DebugPrintUsage(argv[0]); return 0; }
+    if (parsed == DebugParse::Help) {
+        DebugPrintUsage(argv[0]);
+        std::cout << "  --menu                mode selection\n"
+                     "  --play [--level FILE] play Micro Light\n"
+                     "  --classic [FILE]      play the classic map\n"
+                     "  --editor [FILE]       level editor\n"
+                     "  --check [FILE]        validate a map\n"
+                     "  --debug               debug console\n";
+        return 0;
+    }
     if (parsed == DebugParse::Error) { std::cerr << error << '\n'; return 2; }
-    if (!loadLevel()) return 1;
+    LevelData editedLevel;
+    const LevelData* selectedLevel = nullptr;
+    if (!levelPath.empty()) {
+        std::vector<LevelError> errors;
+        if (!LevelLoader(LEVEL_W, LEVEL_H).Load(levelPath, editedLevel, errors)) {
+            std::cerr << "关卡加载失败: " << levelPath << '\n' << FormatErrors(errors);
+            return 1;
+        }
+        selectedLevel = &editedLevel;
+    }
+    if (!loadLevel(selectedLevel)) return 1;
     const char* rows[MAP_H];
     for (int y = 0; y < MAP_H; ++y) rows[y] = gMap[y];
-    const TileMapView map{MAP_W, MAP_H, rows};
+    const TileMapView map{gMapWidth, MAP_H, rows};
     Player player;
     PlayerSkills skills;
     Effects effects;
@@ -669,7 +705,7 @@ int main(int argc, char** argv) {
     std::array<Enemy*, MAX_ENEMIES> enemies{};
     bool won = false;
     auto restart = [&]() {
-        loadLevel();
+        loadLevel(selectedLevel);
         // Map markers specify foot tile; a 1.8-tile player must start higher.
         player.Reset(static_cast<float>(gSpawnX), gSpawnY + 1.0f - PLAYER_H);
         player.gems = gDebug.giveN;
@@ -794,7 +830,7 @@ int main(int argc, char** argv) {
         clearFB();
         const int sx = overview ? 2 : columns >= 104 ? 4 : 3;
         const int sy = overview ? 1 : 2;
-        const int maxX = std::max(0, MAP_W * sx - columns);
+        const int maxX = std::max(0, map.w * sx - columns);
         const int maxY = std::max(0, MAP_H * sy - (hudStart() - 1));
         const auto& followed = player.body;
         const float targetX = std::clamp((followed.x + followed.w * 0.5f +

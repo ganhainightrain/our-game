@@ -1,0 +1,118 @@
+#define NOMINMAX
+#define WIN32_LEAN_AND_MEAN
+#include <windows.h>
+
+#include "debug.h"
+#include "editor.h"
+#include "level.h"
+#include "map.h"
+#include "micro_light.h"
+
+#include <filesystem>
+#include <iostream>
+#include <string_view>
+#include <vector>
+
+namespace {
+namespace fs = std::filesystem;
+
+class ConsoleEncoding {
+public:
+    ConsoleEncoding() { SetConsoleOutputCP(CP_UTF8); }
+    ~ConsoleEncoding() { if (previous != 0) SetConsoleOutputCP(previous); }
+private:
+    UINT previous = GetConsoleOutputCP();
+};
+
+std::string DefaultLevel() {
+    const fs::path source = "data/level1.txt";
+    std::error_code error;
+    auto find = [&](const fs::path& folder) -> fs::path {
+        for (const auto& relative : {source, fs::path("our game") / source}) {
+            const auto candidate = folder / relative;
+            if (fs::is_regular_file(candidate, error)) return candidate;
+        }
+        return {};
+    };
+    if (const auto path = find(fs::current_path(error)); !path.empty()) return path.string();
+    wchar_t executable[4096];
+    const DWORD length = GetModuleFileNameW(nullptr, executable, static_cast<DWORD>(std::size(executable)));
+    if (length > 0 && length < std::size(executable)) {
+        auto dir = fs::path(executable).parent_path();
+        while (!dir.empty()) {
+            if (const auto path = find(dir); !path.empty()) return path.string();
+            const auto parent = dir.parent_path();
+            if (parent == dir) break;
+            dir = parent;
+        }
+    }
+    return source.string();
+}
+
+int CheckLevel(const std::string& path) {
+    LevelData level;
+    std::vector<LevelError> errors;
+    const bool ok = LevelLoader(LEVEL_W, LEVEL_H).Load(path, level, errors);
+    std::cout << "关卡 " << path << '\n' << FormatErrors(errors);
+    if (!ok) return 1;
+    std::cout << "校验通过  " << level.w << 'x' << level.h << "  碎片 " << level.gems.size()
+              << "  敌人 " << level.enemies.size() << '\n';
+    return 0;
+}
+
+int Menu(char* exe, const std::string& level) {
+    std::string choice;
+    for (;;) {
+        std::cout << "\n微光\n"
+                     "1  开始游戏\n"
+                     "2  编辑关卡\n"
+                     "3  校验关卡\n"
+                     "4  调试控制台\n"
+                     "5  经典模式\n"
+                     "6  游玩编辑关卡\n"
+                     "0  退出\n"
+                     "选择: " << std::flush;
+        if (!std::getline(std::cin, choice) || choice == "0") return 0;
+        char* args[] = {exe, nullptr};
+        if (choice == "1") RunMicroLight(1, args);
+        else if (choice == "2") LevelEditor().Run(level);
+        else if (choice == "3") CheckLevel(level);
+        else if (choice == "4") DebugConsole().RunLoop();
+        else if (choice == "5") RunClassicGame(level);
+        else if (choice == "6") RunMicroLight(1, args, level);
+        else std::cout << "无效选项\n";
+    }
+}
+}
+
+int main(int argc, char** argv) {
+    ConsoleEncoding encoding;
+    if (argc > 1) {
+        const std::string_view mode = argv[1];
+        if (mode == "--menu") return Menu(argv[0], DefaultLevel());
+        if (mode == "--debug") { DebugConsole().RunLoop(); return 0; }
+        if (mode == "--editor" || mode == "--check" || mode == "--classic") {
+            const std::string path = argc > 2 ? argv[2] : DefaultLevel();
+            if (mode == "--editor") return LevelEditor().Run(path);
+            if (mode == "--check") return CheckLevel(path);
+            return RunClassicGame(path);
+        }
+    }
+
+    std::vector<char*> gameArgs{argv[0]};
+    std::string level;
+    for (int i = 1; i < argc; ++i) {
+        const std::string_view arg = argv[i];
+        if (i == 1 && arg == "--play") continue;
+        if (arg == "--level") {
+            if (i + 1 == argc || std::string_view(argv[i + 1]).starts_with('-')) {
+                std::cerr << "--level 需要关卡文件路径\n";
+                return 2;
+            }
+            level = argv[++i];
+        } else gameArgs.push_back(argv[i]);
+    }
+    const int gameArgc = static_cast<int>(gameArgs.size());
+    gameArgs.push_back(nullptr);
+    return RunMicroLight(gameArgc, gameArgs.data(), level);
+}

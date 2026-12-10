@@ -1,4 +1,4 @@
-#include "debug.h"
+#include "game_debug.h"
 
 #include <cmath>
 #include <cstdio>

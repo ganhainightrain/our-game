@@ -1,46 +1,44 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup>
-    <Filter Include="源文件">
-      <UniqueIdentifier>{4FC737F1-C7A5-4376-A066-2A32D752A2FF}</UniqueIdentifier>
-      <Extensions>cpp;c;cc;cxx;c++;cppm;ixx;def;odl;idl;hpj;bat;asm;asmx</Extensions>
-    </Filter>
-    <Filter Include="头文件">
-      <UniqueIdentifier>{93995380-89BD-4b04-88EB-625FBE52EBFB}</UniqueIdentifier>
-      <Extensions>h;hh;hpp;hxx;h++;hm;inl;inc;ipp;xsd</Extensions>
-    </Filter>
-    <Filter Include="资源文件">
-      <UniqueIdentifier>{67DA6AB6-F800-4c08-8B7A-83BB121AAD01}</UniqueIdentifier>
-      <Extensions>rc;ico;cur;bmp;dlg;rc2;rct;bin;rgs;gif;jpg;jpeg;jpe;resx;tiff;tif;png;wav;mfcribbon-ms</Extensions>
-    </Filter>
+    <Filter Include="源文件"><UniqueIdentifier>{4FC737F1-C7A5-4376-A066-2A32D752A2FF}</UniqueIdentifier></Filter>
+    <Filter Include="头文件"><UniqueIdentifier>{93995380-89BD-4b04-88EB-625FBE52EBFB}</UniqueIdentifier></Filter>
+    <Filter Include="资源文件"><UniqueIdentifier>{67DA6AB6-F800-4c08-8B7A-83BB121AAD01}</UniqueIdentifier></Filter>
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="include\combat.h" /><ClInclude Include="include\enemy.h" /><ClInclude Include="include\debug.h">
-      <Filter>头文件</Filter>
-    </ClInclude>
-    <ClInclude Include="include\physics.h">
-      <Filter>头文件</Filter>
-    </ClInclude>
-    <ClInclude Include="include\player.h">
-      <Filter>头文件</Filter>
-    </ClInclude>
-    <ClInclude Include="include\tuning.h">
-      <Filter>头文件</Filter>
-    </ClInclude>
+    <ClInclude Include="include\combat.h"><Filter>头文件</Filter></ClInclude>
+    <ClInclude Include="include\debug.h"><Filter>头文件</Filter></ClInclude>
+    <ClInclude Include="include\debug_settings.h"><Filter>头文件</Filter></ClInclude>
+    <ClInclude Include="include\editor.h"><Filter>头文件</Filter></ClInclude>
+    <ClInclude Include="include\enemy.h"><Filter>头文件</Filter></ClInclude>
+    <ClInclude Include="include\game_debug.h"><Filter>头文件</Filter></ClInclude>
+    <ClInclude Include="include\level.h"><Filter>头文件</Filter></ClInclude>
+    <ClInclude Include="include\map.h"><Filter>头文件</Filter></ClInclude>
+    <ClInclude Include="include\micro_light.h"><Filter>头文件</Filter></ClInclude>
+    <ClInclude Include="include\physics.h"><Filter>头文件</Filter></ClInclude>
+    <ClInclude Include="include\player.h"><Filter>头文件</Filter></ClInclude>
+    <ClInclude Include="include\replay.h"><Filter>头文件</Filter></ClInclude>
+    <ClInclude Include="include\skills.h"><Filter>头文件</Filter></ClInclude>
+    <ClInclude Include="include\tuning.h"><Filter>头文件</Filter></ClInclude>
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="src\d_tools\debug.cpp">
-      <Filter>源文件</Filter>
-    </ClCompile>
-    <ClCompile Include="src\b_phys\physics.cpp">
-      <Filter>源文件</Filter>
-    </ClCompile>
-    <ClCompile Include="src\b_phys\player.cpp" /><ClCompile Include="src\b_phys\combat.cpp" /><ClCompile Include="src\b_phys\enemy.cpp" /><ClCompile Include="src\b_phys\enemy_shooter.cpp" /><ClCompile Include="map.cpp">
-      <Filter>源文件</Filter>
-    </ClCompile>
+    <ClCompile Include="src\main.cpp"><Filter>源文件</Filter></ClCompile>
+    <ClCompile Include="src\micro_light.cpp"><Filter>源文件</Filter></ClCompile>
+    <ClCompile Include="src\map.cpp"><Filter>源文件</Filter></ClCompile>
+    <ClCompile Include="src\physics.cpp"><Filter>源文件</Filter></ClCompile>
+    <ClCompile Include="src\level.cpp"><Filter>源文件</Filter></ClCompile>
+    <ClCompile Include="src\editor.cpp"><Filter>源文件</Filter></ClCompile>
+    <ClCompile Include="src\debug.cpp"><Filter>源文件</Filter></ClCompile>
+    <ClCompile Include="src\debug_settings.cpp"><Filter>源文件</Filter></ClCompile>
+    <ClCompile Include="src\replay.cpp"><Filter>源文件</Filter></ClCompile>
+    <ClCompile Include="src\d_tools\game_debug.cpp"><Filter>源文件</Filter></ClCompile>
+    <ClCompile Include="src\b_phys\player.cpp"><Filter>源文件</Filter></ClCompile>
+    <ClCompile Include="src\b_phys\combat.cpp"><Filter>源文件</Filter></ClCompile>
+    <ClCompile Include="src\b_phys\enemy.cpp"><Filter>源文件</Filter></ClCompile>
+    <ClCompile Include="src\b_phys\enemy_shooter.cpp"><Filter>源文件</Filter></ClCompile>
+    <ClCompile Include="src\b_phys\skills.cpp"><Filter>源文件</Filter></ClCompile>
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="include\skills.h" />
-    <ClCompile Include="src\b_phys\skills.cpp" />
+    <None Include="data\level1.txt"><Filter>资源文件</Filter></None>
   </ItemGroup>
 </Project>

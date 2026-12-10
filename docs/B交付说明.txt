@@ -16,6 +16,8 @@ B 模块交付说明（2026-12-10）
 需要安装 Visual Studio 的“使用 C++ 的桌面开发”工具。
 也可打开 our game.slnx，选择 x64 / Release 构建运行。
 在 Visual Studio 中按 F5 启动后，请在游戏控制台窗口中操作。A/D 或左右方向键移动，W/S 配合 L 上下射击。
+F5 默认启动新版《微光》。运行参数 --menu 可以打开模式菜单，其中保留经典模式、关卡编辑器、校验和调试控制台。
+--editor 和 --check 默认使用 our game/data/level1.txt，也可指定文件。用 --level "our game/data/level1.txt" 可在新版中游玩编辑过的 83×18 关卡。
   .\build.bat vs
 可从匹配的开发工具环境构建 Visual Studio 工程；本机已验证 Release/x64 成功。
 演示地图现为 108×18，包含 15 名敌人、平台与可挡弹的掩体。
@@ -73,6 +75,7 @@ A 若采用 Boss 60/2/1，则第一刀伤害2，第二刀伤害3。
 
 五、测试与验证
   .\build.bat test
+  .\build.bat tools-test
 物理、玩家、战斗合计 116/116 PASS。
 测试包括高速碰墙/落地、单向平台上下穿越、撞头、边界、站立稳定、
 土狼窗口内外、落地缓冲、长短跳差异、冲刺距离与结束速度、
