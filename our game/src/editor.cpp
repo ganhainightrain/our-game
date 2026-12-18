@@ -52,6 +52,8 @@ LevelEditor::LevelEditor(int w, int h)
     cx_ = lv_.spawnX;
     cy_ = lv_.spawnY;
 }
+
+//AI
 int LevelEditor::Run(const string& path, Preview play)
 {
     path_ = path;
