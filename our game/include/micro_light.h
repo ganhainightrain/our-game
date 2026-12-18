@@ -1,4 +1,4 @@
-// 由李松原完成。
+﻿// 由李松原完成。
 #pragma once
 #include <string>
 

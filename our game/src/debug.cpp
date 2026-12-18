@@ -1,4 +1,4 @@
-// 由王梓秋在ai辅助下完成。
+﻿// 由王梓秋在ai辅助下完成。
 #include "debug.h"
 #include <cstdio>
 #include <fstream>
@@ -168,8 +168,9 @@ class KillCommand : public DebugCommand
 public:
     string Name()  const override { return "kill"; }
     string Usage() const override { return "kill               清空所有怪"; }
-    void Execute(const vector<string>&, DebugConsole&) const override
+    void Execute(const vector<string>&, DebugConsole& c) const override
     {
+        c.Settings().killEnemies = true;
         printf("清怪请求已发出\n");
     }
 };
@@ -277,6 +278,12 @@ DebugConsole::DebugConsole()
     Register(make_unique<LoadCommand>());
 }
 
+DebugSettings& DebugConsole::Settings()
+{
+    static DebugSettings settings;
+    return settings;
+}
+
 void DebugConsole::Register(unique_ptr<DebugCommand> cmd)
 {
     string name = cmd->Name();
@@ -366,6 +373,7 @@ void DebugConsole::SaveTo(const string& path) const
     ofstream f(path);
     if (!f) throw DebugError("写不了文件：" + path);
 
+    const DebugSettings& settings = Settings();
     f << "god=" << (settings.god ? 1 : 0) << "\n";
     f << "noclip=" << (settings.noclip ? 1 : 0) << "\n";
     f << "boxes=" << (settings.boxes ? 1 : 0) << "\n";
@@ -377,6 +385,9 @@ void DebugConsole::SaveTo(const string& path) const
     f << "giveKeys=" << settings.giveKeys << "\n";
     f << "setHp=" << settings.setHp << "\n";
     f << "roomWant=" << settings.roomWant << "\n";
+    f << "spawnX=" << settings.spawnX << "\n";
+    f << "spawnY=" << settings.spawnY << "\n";
+    f << "kill=" << (settings.killEnemies ? 1 : 0) << "\n";
     printf("已保存到 %s\n", path.c_str());
 }
 
@@ -385,6 +396,7 @@ void DebugConsole::LoadFrom(const string& path)
     ifstream f(path);
     if (!f) throw DebugError("读不到文件：" + path);
 
+    DebugSettings& settings = Settings();
     string line;
     int count = 0;
     while (getline(f, line))
@@ -409,6 +421,9 @@ void DebugConsole::LoadFrom(const string& path)
         else if (key == "giveKeys") settings.giveKeys = n;
         else if (key == "setHp")    settings.setHp = n;
         else if (key == "roomWant") settings.roomWant = n;
+        else if (key == "spawnX")    settings.spawnX = n;
+        else if (key == "spawnY")    settings.spawnY = n;
+        else if (key == "kill")      settings.killEnemies = (n != 0);
         count++;
     }
     printf("已从 %s 读入 %d 项\n", path.c_str(), count);

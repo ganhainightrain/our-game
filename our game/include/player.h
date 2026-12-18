@@ -1,4 +1,4 @@
-// 由蒋铭臻完成。
+﻿// 由蒋铭臻完成。
 #pragma once
 #include "physics.h"
 #include "abilities.h"
@@ -46,6 +46,12 @@ struct Player {
     std::uint64_t AttackId() const { return attackId; }
     int Combo() const { return combo; }
     void DebugGod(bool enabled) { god = enabled; }
+    void DebugNoclip(bool enabled) { debugNoclip = enabled; }
+    void DebugSetHp(int value) {
+        if (value <= 0) return;
+        if (value > maxHp) maxHp = value;
+        hp = value;
+    }
     void DebugSetPos(float x, float y);
 private:
     float hurtTime = 0, attackTime = 0;
@@ -53,7 +59,7 @@ private:
     int attackFacing = 1;
     float dashBuffer = 0, attackBuffer = 0;
     bool airJumpReady = false, tookAirJump = false;
-    bool comboQueued = false, god = false;
+    bool comboQueued = false, god = false, debugNoclip = false;
     std::uint64_t attackId = 0;
     void StartAttack(int stage);
     void UpdateState();

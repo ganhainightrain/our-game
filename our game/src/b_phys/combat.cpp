@@ -1,4 +1,4 @@
-// 由蒋铭臻完成。
+﻿// 由蒋铭臻完成。
 #include "combat.h"
 #include <algorithm>
 #include <cmath>

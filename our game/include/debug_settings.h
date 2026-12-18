@@ -1,4 +1,4 @@
-// 由王梓秋在ai辅助下完成。
+﻿// 由王梓秋在ai辅助下完成。
 #pragma once
 #include <string>
 #include <stdexcept>
@@ -19,6 +19,7 @@ public:
     bool fps = false;
     bool noclip = false;
     bool paused = false;
+    bool killEnemies = false;
 
     int tpX = -1, tpY = -1;
     int giveKeys = 0;

@@ -1,4 +1,4 @@
-// 由李松原完成。
+﻿// 由李松原完成。
 #define NOMINMAX
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
@@ -17,6 +17,7 @@
 #include <vector>
 #include "skills.h"
 #include "game_debug.h"
+#include "debug.h"
 #include "level.h"
 #include "micro_light.h"
 #include "campaign.h"
@@ -166,6 +167,8 @@ static Gem   gGems[32 * Campaign::Rooms];
 static int   gGemCount = 0, gGemLeft = 0;
 static EnemySpawn gEnemies[WorldEnemies];
 static int   gEnemyCount = 0;
+static int   gExtraEnemyCount = 0;
+static int ActiveEnemyCount() { return gEnemyCount + gExtraEnemyCount; }
 static int   gSpawnX = 2, gSpawnY = 15;
 static void loadWorld(const Campaign::World& world) {
     gGemCount = gEnemyCount = 0;
@@ -678,7 +681,7 @@ void DrawHud(const Player& player, const PlayerSkills& skills, int remaining, bo
     if (world) std::swprintf(text, std::size(text), L"微光碎片 %02d", player.gems);
     else std::swprintf(text, std::size(text), L"微光碎片 %02d/%02d", player.gems, gGemCount);
     drawText(hud, text, C_GEM, columns / 2 - 11);
-    std::swprintf(text, std::size(text), L"敌人 %02d/%02d", remaining, gEnemyCount);
+    std::swprintf(text, std::size(text), L"敌人 %02d/%02d", remaining, ActiveEnemyCount());
     drawText(hud, text, C_HUD, columns / 2 + 9);
     if (world) drawText(hud,FormatTime(world->playedTime).c_str(),C_HUD,columns-18);
     drawText(hud, RunnerStatus(player.state), C_PLAYER, columns - 8);
@@ -963,6 +966,27 @@ void DrawEnding(const Campaign::World& world) {
 int RunMicroLight(int argc, char** argv, const std::string& levelPath) {
     char error[160]{};
     const auto parsed = DebugParseArgs(argc, argv, gDebug, error, sizeof(error));
+    const DebugSettings& saved = DebugConsole::Settings();
+    // 命令台是菜单里的临时对象；真正的设置在静态区保存，并在每次开局前并入游戏参数。
+    gDebug.god = gDebug.god || saved.god;
+    gDebug.boxes = gDebug.boxes || saved.boxes;
+    gDebug.fps = gDebug.fps || saved.fps;
+    gDebug.noclip = saved.noclip;
+    gDebug.paused = saved.paused;
+    gDebug.giveN = saved.giveKeys > 0 ? saved.giveKeys : gDebug.giveN;
+    if (saved.tpX >= 0 && saved.tpY >= 0) {
+        gDebug.tpX = saved.tpX;
+        gDebug.tpY = saved.tpY;
+    }
+    gDebug.setHp = saved.setHp;
+    gDebug.speedMul = std::clamp(saved.speedMul, 1, 8);
+    if (saved.spawnX >= 0 && saved.spawnY >= 0) {
+        gDebug.spawnX = saved.spawnX;
+        gDebug.spawnY = saved.spawnY;
+    }
+    gDebug.killEnemies = saved.killEnemies;
+    if (saved.roomWant >= 1 && saved.roomWant <= Campaign::Rooms)
+        gDebug.room = saved.roomWant;
     if (parsed == DebugParse::Help) {
         DebugPrintUsage(argv[0]);
         std::cout << "  --menu                mode selection\n"
@@ -1033,6 +1057,8 @@ int RunMicroLight(int argc, char** argv, const std::string& levelPath) {
         player.Reset(static_cast<float>(gSpawnX), gSpawnY + 1.0f - PLAYER_H);
         player.gems = gDebug.giveN + (world ? world->shardCount : 0);
         player.DebugGod(gDebug.god);
+        player.DebugNoclip(gDebug.noclip);
+        player.DebugSetHp(gDebug.setHp);
         skills = {};
         effects = {};
         cameraChanged = true;
@@ -1050,7 +1076,12 @@ int RunMicroLight(int argc, char** argv, const std::string& levelPath) {
         boss = nullptr;
         for (auto& e : owned) e.reset();
         enemies.fill(nullptr);
-        for (int i = 0; i < gEnemyCount; ++i) {
+        gExtraEnemyCount = 0;
+        if (gDebug.spawnX >= 0 && gDebug.spawnY >= 0 && gEnemyCount < WorldEnemies) {
+            gEnemies[gEnemyCount] = {'g', gDebug.spawnX, gDebug.spawnY, false};
+            gExtraEnemyCount = 1;
+        }
+        for (int i = 0; i < ActiveEnemyCount(); ++i) {
             const auto& s = gEnemies[i];
             if (s.kind == 'f') owned[i] = std::make_unique<Flyer>(static_cast<float>(s.x), static_cast<float>(s.y));
             else if (s.kind == 's') owned[i] = std::make_unique<Shooter>(static_cast<float>(s.x), static_cast<float>(s.y));
@@ -1064,6 +1095,7 @@ int RunMicroLight(int argc, char** argv, const std::string& levelPath) {
             }
             else owned[i] = std::make_unique<Walker>(static_cast<float>(s.x), static_cast<float>(s.y));
             if (s.reinforced) owned[i]->Reinforce();
+            if (gDebug.killEnemies) owned[i]->hp = 0;
             enemies[i] = owned[i].get();
         }
         won = false;
@@ -1100,9 +1132,13 @@ int RunMicroLight(int argc, char** argv, const std::string& levelPath) {
                     story = {};
                     keyboard.SuppressHeld();
                 }
+            } else if (gDebug.paused) {
+                if (keyboard.Pressed('Q') || keyboard.Pressed(VK_ESCAPE)) break;
+                accumulator = 0;
+                pending = {};
             } else {
                 if (keyboard.Pressed('Q') || keyboard.Pressed(VK_ESCAPE)) break;
-                accumulator += std::min(0.25,elapsed);
+                accumulator += std::min(0.25,elapsed) * gDebug.speedMul;
                 pending.left = keyboard.Held('A') || keyboard.Held(VK_LEFT);
                 pending.right = keyboard.Held('D') || keyboard.Held(VK_RIGHT);
                 pending.jumpHeld = keyboard.Held(VK_SPACE);
@@ -1160,7 +1196,7 @@ int RunMicroLight(int argc, char** argv, const std::string& levelPath) {
                     }
                 }
                 const bool inArena = world && world->region == Campaign::Core;
-                for (auto* enemy : std::span(enemies.data(),gEnemyCount))
+                for (auto* enemy : std::span(enemies.data(),ActiveEnemyCount()))
                     if (enemy != boss || inArena)
                         enemy->Update(player,map,STEP);
                 struct CircuitContact { Campaign::World* world; const wchar_t* label = nullptr; } contact{world};
@@ -1172,7 +1208,7 @@ int RunMicroLight(int argc, char** argv, const std::string& levelPath) {
                     }
                     return false;
                 };
-                const auto ranged = skills.Update(pending, player, map, enemies.data(), gEnemyCount, STEP,
+                const auto ranged = skills.Update(pending, player, map, enemies.data(), ActiveEnemyCount(), STEP,
                                                   world ? +boltSwitch : nullptr, &contact);
                 if (world && skills.Pulsed())
                     if (const auto* label = world->Pulse(map,skills.PulseX(),skills.PulseY(),player.PulseRadius()))
@@ -1182,7 +1218,7 @@ int RunMicroLight(int argc, char** argv, const std::string& levelPath) {
                     say(contact.label,7);
                 }
                 const bool blastHit = inArena && boss && boss->ApplyBlast(player,map);
-                auto melee = Combat::Resolve(player, enemies.data(), gEnemyCount, map);
+                auto melee = Combat::Resolve(player, enemies.data(), ActiveEnemyCount(), map);
                 if (blastHit) {
                     melee.playerHurt = true;
                     melee.hitstop = std::max(melee.hitstop,HITSTOP);
@@ -1234,11 +1270,11 @@ int RunMicroLight(int argc, char** argv, const std::string& levelPath) {
                         world->bossDown = true;
                         say(L"核心停止攻击。到右侧重启台按 E。");
                     }
-                    if (!player.Dashing() && Campaign::TouchesTile(map,player.body,'~')) {
+                    if (!player.Dashing() && !gDebug.noclip && Campaign::TouchesTile(map,player.body,'~')) {
                         player.DebugSetPos(safeX,safeY);
                         say(L"气流把你推回了风口边。贴近再冲刺。",3);
                     }
-                    if (Campaign::TouchesTile(map,player.body,'^')) player.Hurt(1,cx+0.1f);
+                    if (!gDebug.noclip && Campaign::TouchesTile(map,player.body,'^')) player.Hurt(1,cx+0.1f);
                     else if (player.body.onGround && !player.Dashing() &&
                              !Campaign::TouchesTile(map,player.body,'~')) {
                         safeX = player.body.x; safeY = player.body.y;
@@ -1345,7 +1381,7 @@ int RunMicroLight(int argc, char** argv, const std::string& levelPath) {
                 point(x - (vertical ? 0 : dir), y - (vertical ? dir * 2 : 0), '.', C_TRAIL);
         };
         int remaining = 0;
-        for (int i = 0; i < gEnemyCount; ++i) {
+        for (int i = 0; i < ActiveEnemyCount(); ++i) {
             auto* enemy = enemies[i];
             if (!enemy->Alive()) continue;
             ++remaining;
@@ -1389,7 +1425,7 @@ int RunMicroLight(int argc, char** argv, const std::string& levelPath) {
             };
             outline(player.body);
             if (player.AttackActive()) outline(player.AttackBox());
-            for (int i=0;i<gEnemyCount;++i) {
+            for (int i=0;i<ActiveEnemyCount();++i) {
                 auto& enemy = *enemies[i];
                 if (!enemy.Alive()) continue;
                 outline(enemy.body);
@@ -1427,6 +1463,7 @@ int RunMicroLight(int argc, char** argv, const std::string& levelPath) {
         const wchar_t* hudNotice = noticeTime > 0 ? notice : prompt;
         if (canPickUp) hudNotice = L"E  拾取发光物品";
         if (atBossSave && noticeTime <= 0) hudNotice = L"E  战前存档并重置守灯核心";
+        if (gDebug.paused) hudNotice = L"调试暂停中：按 Q 退出";
         DrawHud(player,skills,remaining,won,fps,overview,world,shownBoss,hudNotice);
         if (story.title) DrawStory(story);
         else if (world && won) DrawEnding(*world);

@@ -1,4 +1,4 @@
-// 由王梓秋在ai辅助下完成。
+﻿// 由王梓秋在ai辅助下完成。
 #include "debug_settings.h"
 
 using namespace std;
@@ -10,6 +10,7 @@ void DebugSettings::ResetRequests()
     setHp = -1;
     roomWant = 0;
     spawnX = -1; spawnY = -1;
+    killEnemies = false;
 }
 
 string DebugSettings::ToString() const
@@ -26,5 +27,6 @@ string DebugSettings::ToString() const
     out += " hp=" + to_string(setHp);
     out += " room=" + to_string(roomWant);
     out += " spawn=(" + to_string(spawnX) + "," + to_string(spawnY) + ")";
+    out += " kill=" + to_string(killEnemies ? 1 : 0);
     return out;
 }

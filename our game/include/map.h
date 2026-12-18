@@ -1,4 +1,4 @@
-// 由郭嘉通在ai辅助下完成。
+﻿// 由郭嘉通在ai辅助下完成。
 #ifndef GAME_MAP_H
 #define GAME_MAP_H
 

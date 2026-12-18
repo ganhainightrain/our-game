@@ -1,4 +1,4 @@
-// 由蒋铭臻完成。
+﻿// 由蒋铭臻完成。
 #include "physics.h"
 #include <cmath>
 namespace {

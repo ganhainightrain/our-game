@@ -1,4 +1,4 @@
-// 由蒋铭臻完成。
+﻿// 由蒋铭臻完成。
 #include "player.h"
 #include "tuning.h"
 #include <algorithm>
@@ -54,6 +54,17 @@ void Player::Update(const Input& in, const TileMapView& m, float dt) {
     if (!std::isfinite(dt) || dt <= 0 || !Alive()) { UpdateState(); return; }
     dt = std::min(dt, STEP);
     invuln = Tick(invuln, dt); dashCd = Tick(dashCd, dt); hurtTime = Tick(hurtTime, dt);
+    if (debugNoclip) {
+        // 调试穿墙：不计算重力和碰撞，A/D 横移，W/S 上下飞。
+        const int dir = static_cast<int>(in.right) - static_cast<int>(in.left);
+        body.vx = dir * MAX_VX;
+        body.vy = -in.aimY * MAX_VX;
+        body.x += body.vx * dt;
+        body.y += body.vy * dt;
+        body.onGround = false;
+        dashing = false; dashTime = 0;
+        jumpHeldLast = in.jumpHeld; UpdateState(); return;
+    }
     if (dashing && dashTime <= 0.00001f) { dashing = false; body.vx = facing * MAX_VX; }
     body.onGround = GroundProbe(m, body);
     if (body.onGround) airJumpReady = false;

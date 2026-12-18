@@ -1,4 +1,4 @@
-// 由王梓秋在ai辅助下完成。
+﻿// 由王梓秋在ai辅助下完成。
 #pragma once
 #include <string>
 #include <vector>
@@ -34,14 +34,13 @@ public:
     void LoadFrom(const string& path);
     void PrintHelp() const;
 
-    DebugSettings& Settings() { return settings; }
-    const DebugSettings& Settings() const { return settings; }
+    // 整个进程共用一份调试设置，退出命令台后不会丢失。
+    static DebugSettings& Settings();
 
     static vector<string> Split(const string& line);
 
 private:
     DebugCommand* Find(const string& name) const;
 
-    DebugSettings settings;
     map<string, unique_ptr<DebugCommand>> commands;
 };

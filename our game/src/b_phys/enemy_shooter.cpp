@@ -1,4 +1,4 @@
-// 由蒋铭臻在ai辅助下完成。
+﻿// 由蒋铭臻在ai辅助下完成。
 #include "enemy.h"
 #include "combat.h"
 #include <algorithm>

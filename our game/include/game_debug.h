@@ -1,4 +1,4 @@
-// 由王梓秋完成。
+﻿// 由王梓秋完成。
 #pragma once
 
 #include <chrono>
@@ -7,9 +7,16 @@ struct DebugFlags {
     bool god = false;
     bool boxes = false;
     bool fps = false;
+    bool noclip = false;
+    bool paused = false;
     int  giveN = 0;
     int  tpX = -1;
     int  tpY = -1;
+    int  setHp = -1;
+    int  speedMul = 1;
+    int  spawnX = -1;
+    int  spawnY = -1;
+    bool killEnemies = false;
     int  runFrames = 0;
     int  room = 0;
     bool allAbilities = false, sandbox = false, diagnostics = false;

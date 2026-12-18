@@ -1,4 +1,4 @@
-// 由王梓秋完成。
+﻿// 由王梓秋完成。
 #include "game_debug.h"
 #include "campaign.h"
 

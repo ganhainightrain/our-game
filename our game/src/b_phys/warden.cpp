@@ -1,4 +1,4 @@
-// 由郭嘉通完成。
+﻿// 由郭嘉通完成。
 #include "warden.h"
 #include "combat.h"
 #include <algorithm>

@@ -1,4 +1,4 @@
-// 由郭嘉通在ai辅助下完成。
+﻿// 由郭嘉通在ai辅助下完成。
 #pragma once
 #include <cstdint>
 

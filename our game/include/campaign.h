@@ -1,4 +1,4 @@
-// 由郭嘉通完成。
+﻿// 由郭嘉通完成。
 #pragma once
 #include "abilities.h"
 #include "physics.h"

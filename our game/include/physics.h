@@ -1,4 +1,4 @@
-// 由蒋铭臻完成。
+﻿// 由蒋铭臻完成。
 #pragma once
 struct Body {
     float x = 0, y = 0, vx = 0, vy = 0, w = 0.8f, h = 1.8f;
