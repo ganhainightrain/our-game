@@ -7,7 +7,8 @@
 
 using namespace std;
 
-//LevelError：
+//////////////////////////////////////////////////////LevelError：
+
 string LevelError::Where() const
 {
     if (line <= 0) return "整个文件";
@@ -22,7 +23,8 @@ string LevelError::ToString() const
     return Where() + ": " + (fatal ? "错误: " : "警告: ") + msg;
 }
 
-//LevelChecker：
+//////////////////////////////////////////////////////LevelChecker：
+
 bool LevelChecker::IsTile(char c)
 {
     return c == '#' || c == '=' || c == '.'
@@ -130,14 +132,17 @@ void LevelChecker::Check(const vector<string>& lines, vector<LevelError>& out) c
                    + to_string(LEVEL_MAX_ENEMIES) + "，多出来的会被丢弃");
 }
 
-char LevelData::at(int x, int y) const
+//////////////////////////////////////////////////////LeverData:
+
+char LevelData::at(int x, int y) const//(x,y)是什么
 {
-    if (x < 0 || y < 0 || x >= w || y >= h) return '#';
+    if (x < 0 || y < 0 || x >= w || y >= h) return '#';//！？墙墙？！
     if (y >= (int)rows.size() || x >= (int)rows[y].size()) return '#';
     return rows[y][x];
 }
+//////////////////////////////////////////////////////LevelLoader：
 
-vector<string> LevelLoader::SplitLines(const string& text)
+vector<string> LevelLoader::SplitLines(const string& text)//把输入切成行储存在out
 {
     vector<string> out;
     string cur;
@@ -151,8 +156,9 @@ vector<string> LevelLoader::SplitLines(const string& text)
             out.push_back(cur);
             cur.clear();
         }
-        else cur += c;
+        else cur += c;//把一行字符储存在cur，遇到'\n'
     }
+    //可能最后一行没有'\n'
     if (!cur.empty())
     {
         if (cur.back() == '\r') cur.pop_back();
@@ -160,18 +166,19 @@ vector<string> LevelLoader::SplitLines(const string& text)
     }
     return out;
 }
-
+//写err，并且把地图写入out
 bool LevelLoader::Load(const string& path, LevelData& out,
                        vector<LevelError>& errs) const
 {
     errs.clear();
 
-    ifstream f(path, ios::binary);
-    if (!f)
+    ifstream f(path, ios::binary);//打开文件
+    if (!f)//打不开报错
     {
         errs.push_back({ 0, 0, true, "打不开文件：" + path + "（检查工作目录，见 main 里的说明）" });
         return false;
     }
+    //空文件报错
     string text((istreambuf_iterator<char>(f)), istreambuf_iterator<char>());
     if (text.empty())
     {
@@ -181,10 +188,11 @@ bool LevelLoader::Load(const string& path, LevelData& out,
 
     vector<string> lines = SplitLines(text);
     LevelChecker checker(w_, h_);
-    checker.Check(lines, errs);
+    checker.Check(lines, errs);//检测错误
 
-    if (CountFatal(errs) > 0) return false;
+    if (CountFatal(errs) > 0) return false;//有错就返回
 
+    //无错误就复制，并且统计宝石敌人出身点出口的位置信息
     LevelData d;
     d.w = w_;
     d.h = h_;
@@ -221,7 +229,7 @@ bool LevelLoader::Load(const string& path, LevelData& out,
     out = d;
     return true;
 }
-
+//修改后保存地图
 bool LevelLoader::Save(const LevelData& lv, const string& path, string& err)
 {
     if (!lv.Usable())
@@ -231,13 +239,13 @@ bool LevelLoader::Save(const LevelData& lv, const string& path, string& err)
     }
 
     vector<string> rows = lv.rows;
-
+    //放东西
     auto put = [&](int x, int y, char c) {
         if (y < 0 || y >= (int)rows.size()) return;
         if (x < 0 || x >= (int)rows[y].size()) return;
         rows[y][x] = c;
     };
-
+    //复制地图
     put(lv.spawnX, lv.spawnY, '@');
     for (size_t i = 0; i < lv.gems.size(); ++i)    put(lv.gems[i].x, lv.gems[i].y, 'o');
     for (size_t i = 0; i < lv.enemies.size(); ++i) put(lv.enemies[i].x, lv.enemies[i].y, lv.enemies[i].kind);
@@ -258,7 +266,9 @@ bool LevelLoader::Save(const LevelData& lv, const string& path, string& err)
     return true;
 }
 
-string FormatErrors(const vector<LevelError>& errs)
+//////////////////////////////////////////////////////FormatErrors:
+
+string FormatErrors(const vector<LevelError>& errs)//输出错误信息
 {
     if (errs.empty()) return "（没有任何问题，可以开跑）\n";
 
@@ -273,7 +283,7 @@ string FormatErrors(const vector<LevelError>& errs)
     return os.str();
 }
 
-int CountFatal(const vector<LevelError>& errs)
+int CountFatal(const vector<LevelError>& errs)//统计错误个数
 {
     int n = 0;
     for (size_t i = 0; i < errs.size(); ++i) if (errs[i].fatal) ++n;

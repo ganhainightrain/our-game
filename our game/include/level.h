@@ -35,7 +35,7 @@ struct LevelData {
     int spawnX = 0, spawnY = 0;
     int exitCount = 0;
 
-    char at(int x, int y) const;
+    char at(int x, int y) const;//(x,y)是什么
     bool Usable() const { return w > 0 && h > 0 && (int)rows.size() == h; }
 };
 
@@ -55,16 +55,17 @@ private:
     int w_, h_;
 };
 
+//地图加载类
 class LevelLoader {
 public:
     LevelLoader(int w, int h) : w_(w), h_(h) {}
-
+    //加载，把地图写入out
     bool Load(const std::string& path, LevelData& out,
               std::vector<LevelError>& errs) const;
-
+    //保存
     static bool Save(const LevelData& lv, const std::string& path,
                      std::string& err);
-
+    //读取，讲text切成一行行写入
     static std::vector<std::string> SplitLines(const std::string& text);
 
 private:
