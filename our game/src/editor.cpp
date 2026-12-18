@@ -1,4 +1,4 @@
-ï»¿// ç”±ç‹æ¢“ç§‹å®Œæˆã€‚
+// ÓÉÍõè÷ÇïÍê³É¡£
 #define NOMINMAX
 #define _CRT_SECURE_NO_WARNINGS
 #include "editor.h"
@@ -19,32 +19,32 @@ const int KEY_F5    = -5;
 const int KEY_F6    = -6;
 const int KEY_DEL   = -7;
 }
-
+//¹¹Ôìº¯Êı
 LevelEditor::LevelEditor(int w, int h)
 {
     lv_.w = w;
     lv_.h = h;
-    lv_.rows.assign(h, string(w, '.'));
-    for (int x = 0; x < w; ++x) { lv_.rows[0][x] = '#'; lv_.rows[h - 1][x] = '#'; }
-    for (int y = 0; y < h; ++y) { lv_.rows[y][0] = '#'; lv_.rows[y][w - 1] = '#'; }
-    lv_.spawnX = 2;
+    lv_.rows.assign(h, string(w, '.'));//´´½¨È«ÊÇ"."µÄµØÍ¼
+    for (int x = 0; x < w; ++x) { lv_.rows[0][x] = '#'; lv_.rows[h - 1][x] = '#'; }//¼ÓÒ»È¦Ç½£¨ÉÏÏÂ£©
+    for (int y = 0; y < h; ++y) { lv_.rows[y][0] = '#'; lv_.rows[y][w - 1] = '#'; }//¼ÓÒ»È¦Ç½£¨×óÓÒ£©
+    lv_.spawnX = 2;//ÉèÖÃ³õÊ¼³öÉíµã
     lv_.spawnY = h - 2;
     cx_ = lv_.spawnX;
     cy_ = lv_.spawnY;
 }
-
+//Run!£¬AIĞ´µÄÎÒ²»»á
 int LevelEditor::Run(const string& path)
 {
     path_ = path;
-
+   
     string err;
     if (LoadFrom(path, err))
     {
-        msg_ = "å·²è½½å…¥ " + path;
+        msg_ = "ÒÑÔØÈë " + path;
     }
     else
     {
-        msg_ = err + "  â€”â€” ä»ç©ºç™½åœ°å›¾å¼€å§‹";
+        msg_ = err + "  ¡ª¡ª ´Ó¿Õ°×µØÍ¼¿ªÊ¼";
         dirty_ = true;
     }
 
@@ -69,10 +69,10 @@ int LevelEditor::Run(const string& path)
     printf("\x1b[2J\x1b[H");
     SetConsoleOutputCP(oldCp);
     SetConsoleMode(hOut, oldMode);
-    printf("ç¼–è¾‘å™¨å·²é€€å‡ºã€‚%s\n", dirty_ ? "ï¼ˆæœ‰æœªä¿å­˜çš„æ”¹åŠ¨ï¼Œå·²ä¸¢å¼ƒï¼‰" : "");
+    printf("±à¼­Æ÷ÒÑÍË³ö¡£%s\n", dirty_ ? "£¨ÓĞÎ´±£´æµÄ¸Ä¶¯£¬ÒÑ¶ªÆú£©" : "");
     return 0;
 }
-
+//°Ñ°´¼ü±ä³ÉÕûÊı£¬AIĞ´µÄÎÒ¿´¶®ÁË
 int LevelEditor::ReadKey()
 {
     int c = _getch();
@@ -93,87 +93,92 @@ int LevelEditor::ReadKey()
     }
     return c;
 }
-
+//±à¼­£¡£¡£¡
 bool LevelEditor::HandleKey(int key)
 {
     static bool confirmQuit = false;
 
     switch (key)
     {
-    case KEY_LEFT:  --cx_; ClampCursor(); return true;
+    case KEY_LEFT:  --cx_; ClampCursor(); return true;//ÒÆ¶¯¹â±ê£¬ClampCursor·ÀÖ¹Ô½½ç
     case KEY_RIGHT: ++cx_; ClampCursor(); return true;
     case KEY_UP:    --cy_; ClampCursor(); return true;
     case KEY_DOWN:  ++cy_; ClampCursor(); return true;
 
-    case '#': SetTile(cx_, cy_, '#'); msg_ = "æ”¾äº†å¢™";        return true;
-    case '=': SetTile(cx_, cy_, '='); msg_ = "æ”¾äº†å•å‘å¹³å°";  return true;
-    case '.': SetTile(cx_, cy_, '.'); msg_ = "æŒ–æˆç©ºæ°”";      return true;
+    //·Å¶«Î÷
+    case '#': SetTile(cx_, cy_, '#'); msg_ = "·ÅÁËÇ½";        return true;
+    case '=': SetTile(cx_, cy_, '='); msg_ = "·ÅÁËµ¥ÏòÆ½Ì¨";  return true;
+    case '.': SetTile(cx_, cy_, '.'); msg_ = "ÍÚ³É¿ÕÆø";      return true;
 
     case 'o':
-        msg_ = PutGem(cx_, cy_) ? "æ”¾äº†å®çŸ³" : "å®çŸ³å·²æ»¡æˆ–è¿™ä¸€æ ¼ä¸èƒ½æ”¾";
+        msg_ = PutGem(cx_, cy_) ? "·ÅÁË±¦Ê¯" : "±¦Ê¯ÒÑÂú»òÕâÒ»¸ñ²»ÄÜ·Å";
         return true;
     case 'g':
-        msg_ = PutEnemy(cx_, cy_, 'g') ? "æ”¾äº†å·¡é€»æ€ª" : "æ•Œäººå·²æ»¡æˆ–è¿™ä¸€æ ¼ä¸èƒ½æ”¾";
+        msg_ = PutEnemy(cx_, cy_, 'g') ? "·ÅÁËÑ²Âß¹Ö" : "µĞÈËÒÑÂú»òÕâÒ»¸ñ²»ÄÜ·Å";
         return true;
     case 'f':
-        msg_ = PutEnemy(cx_, cy_, 'f') ? "æ”¾äº†é£è¡Œæ€ª" : "æ•Œäººå·²æ»¡æˆ–è¿™ä¸€æ ¼ä¸èƒ½æ”¾";
+        msg_ = PutEnemy(cx_, cy_, 'f') ? "·ÅÁË·ÉĞĞ¹Ö" : "µĞÈËÒÑÂú»òÕâÒ»¸ñ²»ÄÜ·Å";
         return true;
     case '@':
         SetSpawn(cx_, cy_);
-        msg_ = "å‡ºç”Ÿç‚¹æŒªåˆ°è¿™é‡Œ";
+        msg_ = "³öÉúµãÅ²µ½ÕâÀï";
         return true;
     case 'E':
-        msg_ = ToggleExit(cx_, cy_) ? "è¿™ä¸€æ ¼ç°åœ¨æ˜¯å‡ºå£" : "å‡ºå£å·²å–æ¶ˆ";
+        msg_ = ToggleExit(cx_, cy_) ? "ÕâÒ»¸ñÏÖÔÚÊÇ³ö¿Ú" : "³ö¿ÚÒÑÈ¡Ïû";
         return true;
     case 'x':
     case KEY_DEL:
-        msg_ = RemoveEntityAt(cx_, cy_) ? "æ¸…æ‰äº†è¿™ä¸€æ ¼ä¸Šçš„å®ä½“" : "è¿™ä¸€æ ¼ä¸Šæ²¡æœ‰å®ä½“";
+        msg_ = RemoveEntityAt(cx_, cy_) ? "ÇåµôÁËÕâÒ»¸ñÉÏµÄÊµÌå" : "ÕâÒ»¸ñÉÏÃ»ÓĞÊµÌå";
         return true;
-
+    //¼ì²âÊÇ·ñÄÜÔËĞĞ
     case 'v':
     case KEY_F5:
     {
-        vector<LevelError> errs = Validate();
+        vector<LevelError> errs = Validate();//¼ì²éµ±Ç°µØÍ¼£¬°ÑËùÓĞÎÊÌâ×°½ø errs Êı×é
         int nFatal = CountFatal(errs);
         if (errs.empty())
         {
-            msg_ = "æ ¡éªŒé€šè¿‡ï¼šè¿™ä¸€å…³å¯ä»¥å¼€è·‘";
+            msg_ = "Ğ£ÑéÍ¨¹ı£ºÕâÒ»¹Ø¿ÉÒÔ¿ªÅÜ";
         }
         else if (nFatal == 0)
         {
             ostringstream os;
-            os << "æ ¡éªŒé€šè¿‡ï¼Œä½†æœ‰ " << errs.size() << " æ¡è­¦å‘Š â€”â€” ç¬¬ä¸€æ¡ï¼š" << errs[0].ToString();
+            os << "Ğ£ÑéÍ¨¹ı£¬µ«ÓĞ " << errs.size() << " Ìõ¾¯¸æ ¡ª¡ª µÚÒ»Ìõ£º" << errs[0].ToString();
             msg_ = os.str();
         }
         else
         {
             ostringstream os;
-            os << "æœ‰ " << nFatal << " æ¡é”™è¯¯ï¼Œä¸èƒ½å­˜ç›˜ç›´æ¥ç”¨ â€”â€” ç¬¬ä¸€æ¡ï¼š" << errs[0].ToString();
+            os << "ÓĞ " << nFatal << " Ìõ´íÎó£¬²»ÄÜ´æÅÌÖ±½ÓÓÃ ¡ª¡ª µÚÒ»Ìõ£º" << errs[0].ToString();
             msg_ = os.str();
         }
         return true;
     }
+    //±£´æ
     case 's':
     case KEY_F6:
     {
-        vector<LevelError> errs = Validate();
+        vector<LevelError> errs = Validate();//¼ì²éµ±Ç°µØÍ¼£¬°ÑËùÓĞÎÊÌâ×°½ø errs Êı×é
+        //´æÔÚÖÂÃü´íÎó£¬¾Í²»±£´æ
         if (CountFatal(errs) > 0)
         {
-            msg_ = "æœ‰è‡´å‘½é”™è¯¯ï¼Œå…ˆæŒ‰ v çœ‹çœ‹ï¼ˆ" + errs[0].ToString() + "ï¼‰";
+            msg_ = "ÓĞÖÂÃü´íÎó£¬ÏÈ°´ v ¿´¿´£¨" + errs[0].ToString() + "£©";
             return true;
         }
+        //µ÷ÓÃSaveToĞ´ÎÄ¼ş
         string err;
-        if (SaveTo(path_, err)) msg_ = "å·²å­˜ç›˜ï¼š" + path_;
+        if (SaveTo(path_, err)) msg_ = "ÒÑ´æÅÌ£º" + path_;
         else                    msg_ = err;
         return true;
     }
-
-    case 'h': showHelp_ = !showHelp_; msg_ = showHelp_ ? "æ˜¾ç¤ºæŒ‰é”®è¯´æ˜" : ""; return true;
+    //°ïÖú
+    case 'h': showHelp_ = !showHelp_;//ÅĞ¶ÏÏÖÔÚÊÇ·ñÕıÔÚshowhelp
+        msg_ = showHelp_ ? "ÏÔÊ¾°´¼üËµÃ÷" : ""; return true;
     case 'q':
-        if (dirty_ && !confirmQuit)
+        if (dirty_ && !confirmQuit)//Î´±£´æÌáĞÑºóÍÆ³ö
         {
             confirmQuit = true;
-            msg_ = "æœ‰æœªä¿å­˜çš„æ”¹åŠ¨ï¼šå†æŒ‰ä¸€æ¬¡ q æ”¾å¼ƒå¹¶é€€å‡ºï¼Œæˆ–æŒ‰ s å­˜ç›˜";
+            msg_ = "ÓĞÎ´±£´æµÄ¸Ä¶¯£ºÔÙ°´Ò»´Î q ·ÅÆú²¢ÍË³ö£¬»ò°´ s ´æÅÌ";
             return true;
         }
         return false;
@@ -182,7 +187,7 @@ bool LevelEditor::HandleKey(int key)
         return true;
     }
 }
-
+//°Ñ¹â±êÏŞÖÆÔÚµØÍ¼ÄÚ
 void LevelEditor::ClampCursor()
 {
     if (cx_ < 0) cx_ = 0;
@@ -190,30 +195,30 @@ void LevelEditor::ClampCursor()
     if (cx_ >= lv_.w) cx_ = lv_.w - 1;
     if (cy_ >= lv_.h) cy_ = lv_.h - 1;
 }
-
+//»­»­
 void LevelEditor::Render() const
 {
     string out;
     out.reserve(6000);
     out += "\x1b[H";
-
-    out += "å…³å¡ç¼–è¾‘å™¨   ";
+    //±êÌâ
+    out += "¹Ø¿¨±à¼­Æ÷   ";
     out += path_;
-    out += (dirty_ ? "  [æœªä¿å­˜]" : "  [å·²ä¿å­˜]");
-    out += "          (h å¸®åŠ© / q é€€å‡º)\n";
-
+    out += (dirty_ ? "  [Î´±£´æ]" : "  [ÒÑ±£´æ]");
+    out += "          (h °ïÖú / q ÍË³ö)\n";
+    //Öğ¸ñ»­µØÍ¼
     for (int y = 0; y < lv_.h; ++y)
     {
         for (int x = 0; x < lv_.w; ++x)
         {
-            char c = TileAt(x, y);
-
+            char c = TileAt(x, y);//ÓÅÏÈ»­µØÍ¼
+            //ÓĞÆäËû¶«Î÷¾Í¸²¸Ç
             for (size_t i = 0; i < lv_.gems.size(); ++i)
                 if (lv_.gems[i].x == x && lv_.gems[i].y == y) c = 'o';
             for (size_t i = 0; i < lv_.enemies.size(); ++i)
                 if (lv_.enemies[i].x == x && lv_.enemies[i].y == y) c = lv_.enemies[i].kind;
             if (x == lv_.spawnX && y == lv_.spawnY) c = '@';
-
+            //¹â±êÓÃ·´É«ÏÔÊ¾£¬AIĞ´
             if (x == cx_ && y == cy_)
             {
                 out += "\x1b[7m";
@@ -225,15 +230,15 @@ void LevelEditor::Render() const
                 out += c;
             }
         }
-        out += "\n";
+        out += "\n";//»»ĞĞ
     }
-
+    //ÏÔÊ¾ÌáÊ¾ĞÅÏ¢²¢Ò»´ÎĞÔÊä³ö
     out += msg_;
     out += "\n";
     fwrite(out.data(), 1, out.size(), stdout);
     fflush(stdout);
 }
-
+//´ÓÎÄ¼ş¼ÓÔØ¹Ø¿¨
 bool LevelEditor::LoadFrom(const string& path, string& err)
 {
     LevelLoader loader(lv_.w, lv_.h);
@@ -242,7 +247,7 @@ bool LevelEditor::LoadFrom(const string& path, string& err)
 
     if (!loader.Load(path, loaded, errs))
     {
-        err = CountFatal(errs) > 0 ? errs[0].ToString() : "è¯»ä¸åˆ°å…³å¡æ–‡ä»¶";
+        err = CountFatal(errs) > 0 ? errs[0].ToString() : "¶Á²»µ½¹Ø¿¨ÎÄ¼ş";
         return false;
     }
 
@@ -253,7 +258,7 @@ bool LevelEditor::LoadFrom(const string& path, string& err)
     dirty_ = false;
     return true;
 }
-
+//±£´æÇ°ÏÈ±¸·İ£¬AI¸¨Öú
 bool LevelEditor::SaveTo(const string& path, string& err)
 {
     if (FILE* old = fopen(path.c_str(), "rb"))
@@ -266,7 +271,7 @@ bool LevelEditor::SaveTo(const string& path, string& err)
     if (!LevelLoader::Save(lv_, path, err)) return false;
 
     dirty_ = false;
-    msg_ = "å·²å­˜ç›˜ï¼š" + path;
+    msg_ = "ÒÑ´æÅÌ£º" + path;
     return true;
 }
 

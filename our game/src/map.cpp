@@ -1,4 +1,4 @@
-// ç”±éƒ­å˜‰é€šåœ¨aiè¾…åŠ©ä¸‹å®Œæˆã€‚
+// ÓÉ¹ù¼ÎÍ¨ÔÚai¸¨ÖúÏÂÍê³É¡£
 #define NOMINMAX
 #define WIN32_LEAN_AND_MEAN
 #define _CRT_SECURE_NO_WARNINGS
@@ -232,20 +232,20 @@ bool GameMap::Load(const string& path, string& err)
             }
 
             BuildView();
-            err = "å·²è½½å…¥ " + path;
+            err = "ÒÑÔØÈë " + path;
             return true;
         }
 
-        err = "åœ°å›¾æ–‡ä»¶æœ‰é—®é¢˜ï¼š" + FormatErrors(errs);
+        err = "µØÍ¼ÎÄ¼şÓĞÎÊÌâ£º" + FormatErrors(errs);
     }
     else
     {
-        err = "æ²¡æœ‰æŒ‡å®šåœ°å›¾æ–‡ä»¶";
+        err = "Ã»ÓĞÖ¸¶¨µØÍ¼ÎÄ¼ş";
     }
 
     string err2;
     if (LoadBuiltIn(err2)) return true;
-    err += "ï¼›å†…ç½®åœ°å›¾ä¹Ÿä¸å¯ç”¨ï¼š" + err2;
+    err += "£»ÄÚÖÃµØÍ¼Ò²²»¿ÉÓÃ£º" + err2;
     return false;
 }
 
@@ -410,8 +410,8 @@ static void ScreenInit()
     if (GetConsoleMode(h, &mode))
         SetConsoleMode(h, mode | 0x0004                                       );
 
-    SetConsoleOutputCP(936);
-    SetConsoleTitleA("ç»ˆç«¯éª‘å£«");
+    SetConsoleOutputCP(CP_UTF8);
+    SetConsoleTitleW(L"ÖÕ¶ËÆïÊ¿");
     system("cls");
 }
 
@@ -431,19 +431,19 @@ static void DrawHud(const GameMap& map, int gems, int deaths, float seconds,
 {
     char line[128];
 
-    snprintf(line, sizeof(line), " ç»ˆç«¯éª‘å£«  å®çŸ³ %d/%d   ç”¨æ—¶ %.1fs   å¤±è¯¯ %d",
+    snprintf(line, sizeof(line), " ÖÕ¶ËÆïÊ¿  ±¦Ê¯ %d/%d   ÓÃÊ± %.1fs   Ê§Îó %d",
              gems, map.GemTotal(), seconds, deaths);
     DrawText(VIEW_H, line, C_HUD);
 
     DrawText(VIEW_H + 1,
-             " A/D ç§»åŠ¨   SPACE è·³   SHIFT å†²åˆº   R é‡æ¥   Q é€€å‡º", C_NONE);
+             " A/D ÒÆ¶¯   SPACE Ìø   SHIFT ³å´Ì   R ÖØÀ´   Q ÍË³ö", C_NONE);
 
     DrawText(VIEW_H + 2, msg, win ? C_EXIT : C_WARN);
 
     if (map.GemLeft() == 0)
-        DrawText(VIEW_H + 3, " å®çŸ³é›†é½äº†ï¼å»æœ€å³è¾¹çš„ E å‡ºå£", C_EXIT);
+        DrawText(VIEW_H + 3, " ±¦Ê¯¼¯ÆëÁË£¡È¥×îÓÒ±ßµÄ E ³ö¿Ú", C_EXIT);
     else
-        DrawText(VIEW_H + 3, " å…ˆæŠŠ 'o' å…¨éƒ¨æ”¶é›†ï¼Œå‡ºå£æ‰ä¼šæ‰“å¼€", C_NONE);
+        DrawText(VIEW_H + 3, " ÏÈ°Ñ 'o' È«²¿ÊÕ¼¯£¬³ö¿Ú²Å»á´ò¿ª", C_NONE);
 }
 
 static void Pause(int ms)
@@ -461,8 +461,8 @@ int RunClassicGame(const std::string& levelPath)
     if (!map.Load(levelPath, err))
     {
         HideCursor(false);
-        printf("\n[é”™è¯¯] åœ°å›¾è½½å…¥å¤±è´¥ï¼š\n%s\n", err.c_str());
-        printf("æŒ‰ä»»æ„é”®è¿”å›èœå•...\n");
+        printf("\n[´íÎó] µØÍ¼ÔØÈëÊ§°Ü£º\n%s\n", err.c_str());
+        printf("°´ÈÎÒâ¼ü·µ»Ø²Ëµ¥...\n");
         return 1;
     }
 
@@ -473,7 +473,7 @@ int RunClassicGame(const std::string& levelPath)
     int   deaths  = 0;
     float seconds = 0.0f;
     int   gems    = 0;
-    char  msg[128] = "æ”¶é›†å…¨éƒ¨å®çŸ³ï¼Œç„¶åèµ°åˆ° E";
+    char  msg[128] = "ÊÕ¼¯È«²¿±¦Ê¯£¬È»ºó×ßµ½ E";
 
     Camera cam;
     cam.Follow(player.body.x, player.body.y);
@@ -507,7 +507,7 @@ int RunClassicGame(const std::string& levelPath)
             if (got > 0)
             {
                 gems += got;
-                snprintf(msg, sizeof(msg), "åƒåˆ°å®çŸ³ x%dï¼ˆè¿˜å‰© %dï¼‰", got, map.GemLeft());
+                snprintf(msg, sizeof(msg), "³Ôµ½±¦Ê¯ x%d£¨»¹Ê£ %d£©", got, map.GemLeft());
             }
 
             for (int i = 0; i < map.EnemyTotal(); ++i)
@@ -524,7 +524,7 @@ int RunClassicGame(const std::string& levelPath)
                 player.body.vx = 0.0f;
                 player.body.vy = 0.0f;
                 player.invuln = 1.0f;
-                snprintf(msg, sizeof(msg), "è¢«æ’äº†ï¼å›åˆ°å‡ºç”Ÿç‚¹ï¼ˆå¤±è¯¯ %dï¼‰", deaths);
+                snprintf(msg, sizeof(msg), "±»×²ÁË£¡»Øµ½³öÉúµã£¨Ê§Îó %d£©", deaths);
                 break;
             }
 
@@ -569,12 +569,12 @@ int RunClassicGame(const std::string& levelPath)
         {
             ClearFb();
             char line[128];
-            snprintf(line, sizeof(line), "é€šå…³ï¼ç”¨æ—¶ %.1fsï¼Œå¤±è¯¯ %d æ¬¡", seconds, deaths);
+            snprintf(line, sizeof(line), "Í¨¹Ø£¡ÓÃÊ± %.1fs£¬Ê§Îó %d ´Î", seconds, deaths);
             DrawText(10, "========================================", C_EXIT);
-            DrawText(11, "            é€š  å…³", C_EXIT);
+            DrawText(11, "            Í¨  ¹Ø", C_EXIT);
             DrawText(12, line, C_EXIT);
             DrawText(13, "========================================", C_EXIT);
-            snprintf(line, sizeof(line), "             %d ç§’åå›åˆ°æ ‡é¢˜", i);
+            snprintf(line, sizeof(line), "             %d Ãëºó»Øµ½±êÌâ", i);
             DrawText(15, line, C_NONE);
             FlushFb();
             Pause(1000);
