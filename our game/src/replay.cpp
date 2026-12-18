@@ -1,11 +1,11 @@
-ï»¿// ç”±ç‹æ¢“ç§‹å®Œæˆã€‚
+// ÓÉÍõè÷ÇïÍê³É¡£
 #include "replay.h"
 
 #include <fstream>
 #include <sstream>
 
 using namespace std;
-
+//°ÑÒ»Ö¡Íæ¼ÒÊäÈëÖĞµÄÁù¸ö²¼¶û±äÁ¿Ñ¹Ëõ³ÉÒ»¸ö 8 Î»ÎŞ·ûºÅÕûÊı£¨AI¸¨Öú£©
 unsigned char ReplayFrame::Pack(const Input& in)
 {
     unsigned char m = 0;
@@ -17,7 +17,7 @@ unsigned char ReplayFrame::Pack(const Input& in)
     if (in.attackPressed) m |= 32;
     return m;
 }
-
+//°Ñ Pack Éú³ÉµÄÒ»¸ö×Ö½Ú»¹Ô­³É Input£¨AI¸¨Öú£©
 Input ReplayFrame::Unpack(unsigned char mask)
 {
     Input in{};
@@ -34,49 +34,50 @@ void Replay::Clear()
 {
     frames_.clear();
 }
-
+//Â¼ÖÆÒ»Ö¡ÊäÈë£¬°Ñ´ò°üºóµÄÒ»¸ö×Ö½Ú×·¼Óµ½»Ø·ÅÄ©Î²
 void Replay::Record(const Input& in)
 {
     if ((int)frames_.size() >= MAX_FRAMES) return;
     frames_.push_back(ReplayFrame::Pack(in));
 }
-
+//¼ÆËã»Ø·ÅÊ±³¤
 float Replay::Seconds() const
 {
     if (fps_ <= 0) return 0.0f;
     return (float)frames_.size() / (float)fps_;
 }
-
+//°´Ö¡ºÅÈ¡Input
 Input Replay::At(size_t frame) const
 {
     if (frame >= frames_.size()) return Input{};
-    return ReplayFrame::Unpack(frames_[frame]);
+    return ReplayFrame::Unpack(frames_[frame]);//×ª»¯ÎªInput
 }
-
+//°´Ö¡ºÅ·µ»ØÔ­Ê¼ÑÚÂë£¬²»×ª»»³É Input
 unsigned char Replay::MaskAt(size_t frame) const
 {
     if (frame >= frames_.size()) return 0;
     return frames_[frame];
 }
-
+//°ÑÄÚ´æÖĞµÄ frames_ ÒÔÎÄ±¾ĞÎÊ½±£´æµ½ÎÄ¼ş£¬Ê¹ÓÃ¼òµ¥µÄĞĞ³Ì±àÂëÑ¹Ëõ
 bool Replay::Save(const string& path, string& err) const
 {
     ofstream f(path, ios::binary);
     if (!f)
     {
-        err = "å†™ä¸äº†å›æ”¾æ–‡ä»¶ï¼š" + path;
+        err = "Ğ´²»ÁË»Ø·ÅÎÄ¼ş£º" + path;
         return false;
     }
 
     f << "# replay v1\n";
     f << "# fps " << fps_ << "  frames " << frames_.size() << "\n";
-    f << "# æ¯è¡Œï¼šé‡å¤æ¬¡æ•° æ©ç (0~63)\n";
+    f << "# Ã¿ĞĞ£ºÖØ¸´´ÎÊı ÑÚÂë(0~63)\n";
 
     size_t i = 0;
     while (i < frames_.size())
     {
         unsigned char m = frames_[i];
         size_t run = 1;
+        //Ïòºó¿´ÏÂÒ»Ö¡ÊÇ·ñ»¹ÊÇÍ¬Ò»¸öÑÚÂë£»ÏàµÈ¾Í°Ñ run ¼Ó 1
         while (i + run < frames_.size() && frames_[i + run] == m) ++run;
 
         f << run << " " << (int)m << "\n";
@@ -85,29 +86,29 @@ bool Replay::Save(const string& path, string& err) const
 
     if (!f)
     {
-        err = "å†™åˆ°ä¸€åŠå¤±è´¥äº†ï¼š" + path;
+        err = "Ğ´µ½Ò»°ëÊ§°ÜÁË£º" + path;
         return false;
     }
     return true;
 }
-
+//´ÓÎÄ¼ş¶Á»Ø»Ø·Å£¬½âÎöĞĞ³Ì±àÂë£¬Õ¹¿ª³ÉÃ¿Ò»Ö¡¶ÔÓ¦µÄÑÚÂë×Ö½Ú£¬²¢Ğ£Ñé¸ñÊ½Óë·¶Î§
 bool Replay::Load(const string& path, string& err)
 {
     ifstream f(path, ios::binary);
     if (!f)
     {
-        err = "æ‰“ä¸å¼€å›æ”¾æ–‡ä»¶ï¼š" + path;
+        err = "´ò²»¿ª»Ø·ÅÎÄ¼ş£º" + path;
         return false;
     }
-
+    //×¼±¸ÁÙÊ±ÈİÆ÷
     vector<unsigned char> loaded;
     string line;
     int lineNo = 0;
-
+    //ÖğĞĞ¶ÁÈ¡£¨ÏÂÃæAI¸¨Öú£©
     while (getline(f, line))
     {
         ++lineNo;
-        if (!line.empty() && line.back() == '\r') line.pop_back();
+        if (!line.empty() && line.back() == '\r') line.pop_back();//Í¬level
 
         if (line.empty() || line[0] == '#') continue;
 
@@ -115,22 +116,22 @@ bool Replay::Load(const string& path, string& err)
         long run = 0, mask = 0;
         if (!(ss >> run >> mask))
         {
-            err = "ç¬¬ " + to_string(lineNo) + " è¡Œæ ¼å¼ä¸å¯¹ï¼šåº”è¯¥å†™ã€Œæ¬¡æ•° æ©ç ã€ï¼Œå®é™…æ˜¯ã€Œ" + line + "ã€";
+            err = "µÚ " + to_string(lineNo) + " ĞĞ¸ñÊ½²»¶Ô£ºÓ¦¸ÃĞ´¡¸´ÎÊı ÑÚÂë¡¹£¬Êµ¼ÊÊÇ¡¸" + line + "¡¹";
             return false;
         }
         if (run <= 0 || run > 100000)
         {
-            err = "ç¬¬ " + to_string(lineNo) + " è¡Œæ¬¡æ•°ä¸åˆç†ï¼š" + to_string(run);
+            err = "µÚ " + to_string(lineNo) + " ĞĞ´ÎÊı²»ºÏÀí£º" + to_string(run);
             return false;
         }
         if (mask < 0 || mask > 63)
         {
-            err = "ç¬¬ " + to_string(lineNo) + " è¡Œæ©ç è¶…èŒƒå›´ï¼ˆ0~63ï¼‰ï¼š" + to_string(mask);
+            err = "µÚ " + to_string(lineNo) + " ĞĞÑÚÂë³¬·¶Î§£¨0~63£©£º" + to_string(mask);
             return false;
         }
         if ((int)(loaded.size() + run) > MAX_FRAMES)
         {
-            err = "å›æ”¾å¤ªé•¿ï¼Œè¶…è¿‡ä¸Šé™ " + to_string(MAX_FRAMES) + " å¸§";
+            err = "»Ø·ÅÌ«³¤£¬³¬¹ıÉÏÏŞ " + to_string(MAX_FRAMES) + " Ö¡";
             return false;
         }
         loaded.insert(loaded.end(), (size_t)run, (unsigned char)mask);

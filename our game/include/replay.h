@@ -1,4 +1,4 @@
-ï»¿// ç”±ç‹æ¢“ç§‹å®Œæˆã€‚
+// ÓÉÍõè÷ÇïÍê³É¡£
 #ifndef REPLAY_SYSTEM_H
 #define REPLAY_SYSTEM_H
 
@@ -10,18 +10,18 @@
 struct ReplayFrame {
     unsigned char mask = 0;
 
-    static unsigned char Pack(const Input& in);
-    static Input Unpack(unsigned char mask);
+    static unsigned char Pack(const Input& in);//°ÑÒ»Ö¡Íæ¼ÒÊäÈëÖĞµÄÁù¸ö²¼¶û±äÁ¿Ñ¹Ëõ³ÉÒ»¸ö 8 Î»ÎŞ·ûºÅÕûÊı
+    static Input Unpack(unsigned char mask);//°Ñ Pack Éú³ÉµÄÒ»¸ö×Ö½Ú»¹Ô­³É Input
 };
 
 class Replay {
 public:
-    explicit Replay(int fps = 60) : fps_(fps) {}
+    explicit Replay(int fps = 60) : fps_(fps) {}//¹¹Ôìº¯Êı
 
-    void   Clear();
-    void   Record(const Input& in);
-    size_t FrameCount() const { return frames_.size(); }
-    float  Seconds() const;
+    void   Clear();//Çå¿Õ
+    void   Record(const Input& in);//Â¼ÖÆÒ»Ö¡ÊäÈë£¬°Ñ´ò°üºóµÄÒ»¸ö×Ö½Ú×·¼Óµ½»Ø·ÅÄ©Î²
+    size_t FrameCount() const { return frames_.size(); }//·µ»ØÒÑ¾­Â¼ºÃµÄÖ¡Êı
+    float  Seconds() const;//¼ÆËã»Ø·ÅÊ±³¤
 
     Input  At(size_t frame) const;
     unsigned char MaskAt(size_t frame) const;
