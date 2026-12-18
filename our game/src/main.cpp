@@ -1,4 +1,4 @@
-// ÓÉ¹ù¼ÎÍ¨ÔÚai¸¨ÖúÏÂÍê³É¡£
+ï»¿// ç”±éƒ­å˜‰é€šåœ¨aiè¾…åŠ©ä¸‹å®Œæˆã€‚
 #define NOMINMAX
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
@@ -24,6 +24,21 @@ public:
 private:
     UINT previous = GetConsoleOutputCP();
 };
+
+// æ–‡ä»¶è·¯å¾„å†…éƒ¨æ˜¯ ANSI(GBK)ï¼Œæ§åˆ¶å°è¾“å‡ºå·²åˆ‡åˆ° UTF-8ï¼Œæ˜¾ç¤ºå‰éœ€è¦è½¬æ¢ã€‚
+std::string PathToUtf8(const std::string& path) {
+    if (path.empty()) return path;
+    const int len = static_cast<int>(path.size());
+    const int wideLen = MultiByteToWideChar(CP_ACP, 0, path.data(), len, nullptr, 0);
+    if (wideLen <= 0) return path;
+    std::wstring wide(wideLen, L'\0');
+    MultiByteToWideChar(CP_ACP, 0, path.data(), len, wide.data(), wideLen);
+    const int utf8Len = WideCharToMultiByte(CP_UTF8, 0, wide.data(), wideLen, nullptr, 0, nullptr, nullptr);
+    if (utf8Len <= 0) return path;
+    std::string utf8(utf8Len, '\0');
+    WideCharToMultiByte(CP_UTF8, 0, wide.data(), wideLen, utf8.data(), utf8Len, nullptr, nullptr);
+    return utf8;
+}
 
 std::string DefaultLevel() {
     const fs::path source = "data/level1.txt";
@@ -54,25 +69,25 @@ int CheckLevel(const std::string& path) {
     LevelData level;
     std::vector<LevelError> errors;
     const bool ok = LevelLoader(LEVEL_W, LEVEL_H).Load(path, level, errors);
-    std::cout << "¹Ø¿¨ " << path << '\n' << FormatErrors(errors);
+    std::cout << "å…³å¡ " << PathToUtf8(path) << '\n' << FormatErrors(errors);
     if (!ok) return 1;
-    std::cout << "Ğ£ÑéÍ¨¹ı  " << level.w << 'x' << level.h << "  ËéÆ¬ " << level.gems.size()
-              << "  µĞÈË " << level.enemies.size() << '\n';
+    std::cout << "æ ¡éªŒé€šè¿‡  " << level.w << 'x' << level.h << "  ç¢ç‰‡ " << level.gems.size()
+              << "  æ•Œäºº " << level.enemies.size() << '\n';
     return 0;
 }
 
 int Menu(char* exe, const std::string& level) {
     std::string choice;
     for (;;) {
-        std::cout << "\nÎ¢¹â\n"
-                     "1  ¿ªÊ¼ÓÎÏ·\n"
-                     "2  ±à¼­¹Ø¿¨\n"
-                     "3  Ğ£Ñé¹Ø¿¨\n"
-                     "4  µ÷ÊÔ¿ØÖÆÌ¨\n"
-                     "5  ¾­µäÄ£Ê½\n"
-                     "6  ÓÎÍæ±à¼­¹Ø¿¨\n"
-                     "0  ÍË³ö\n"
-                     "Ñ¡Ôñ: " << std::flush;
+        std::cout << "\nå¾®å…‰\n"
+                     "1  å¼€å§‹æ¸¸æˆ\n"
+                     "2  ç¼–è¾‘å…³å¡\n"
+                     "3  æ ¡éªŒå…³å¡\n"
+                     "4  è°ƒè¯•æ§åˆ¶å°\n"
+                     "5  ç»å…¸æ¨¡å¼\n"
+                     "6  æ¸¸ç©ç¼–è¾‘å…³å¡\n"
+                     "0  é€€å‡º\n"
+                     "é€‰æ‹©: " << std::flush;
         if (!std::getline(std::cin, choice) || choice == "0") return 0;
         char* args[] = {exe, nullptr};
         if (choice == "1") RunMicroLight(1, args);
@@ -81,14 +96,14 @@ int Menu(char* exe, const std::string& level) {
         else if (choice == "4") DebugConsole().RunLoop();
         else if (choice == "5") RunClassicGame(level);
         else if (choice == "6") RunMicroLight(1, args, level);
-        else std::cout << "ÎŞĞ§Ñ¡Ïî\n";
+        else std::cout << "æ— æ•ˆé€‰é¡¹\n";
     }
 }
 }
 
 int main(int argc, char** argv) {
-    if (argc == 1) return Menu(argv[0], DefaultLevel());
     ConsoleEncoding encoding;
+    if (argc == 1) return Menu(argv[0], DefaultLevel());
     if (argc > 1) {
         const std::string_view mode = argv[1];
         if (mode == "--menu") return Menu(argv[0], DefaultLevel());
@@ -108,7 +123,7 @@ int main(int argc, char** argv) {
         if (i == 1 && arg == "--play") continue;
         if (arg == "--level") {
             if (i + 1 == argc || std::string_view(argv[i + 1]).starts_with('-')) {
-                std::cerr << "--level ĞèÒª¹Ø¿¨ÎÄ¼şÂ·¾¶\n";
+                std::cerr << "--level éœ€è¦å…³å¡æ–‡ä»¶è·¯å¾„\n";
                 return 2;
             }
             level = argv[++i];

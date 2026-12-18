@@ -1,4 +1,4 @@
-// ÓÉÍõè÷ÇïÍê³É¡£
+ï»¿// ç”±ç‹æ¢“ç§‹å®Œæˆã€‚
 #ifndef EDITOR_APP_H
 #define EDITOR_APP_H
 
@@ -42,12 +42,12 @@ private:
     std::vector<std::string> ComposeRows() const;
     void RemoveEntitiesAt(int x, int y);
 
-    LevelData   lv_;//±£´æÕûÕÅµØÍ¼µÄÊı¾İ
-    std::string path_;//µ±Ç°±à¼­µÄ¹Ø¿¨ÎÄ¼şÂ·¾¶
-    int         cx_ = 0;//µ±Ç°¹â±êËùÔÚµÄÁĞºÍĞĞ
+    LevelData   lv_;//ä¿å­˜æ•´å¼ åœ°å›¾çš„æ•°æ®
+    std::string path_;//å½“å‰ç¼–è¾‘çš„å…³å¡æ–‡ä»¶è·¯å¾„
+    int         cx_ = 0;//å½“å‰å…‰æ ‡æ‰€åœ¨çš„åˆ—å’Œè¡Œ
     int         cy_ = 0;
     std::string msg_;
-    bool        dirty_ = false;//ÓĞÃ»ÓĞ»¹Ã»±£´æµÄĞŞ¸Ä
+    bool        dirty_ = false;//æœ‰æ²¡æœ‰è¿˜æ²¡ä¿å­˜çš„ä¿®æ”¹
     bool        showHelp_ = false;
 };
 

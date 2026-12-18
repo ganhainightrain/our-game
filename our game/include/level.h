@@ -1,4 +1,4 @@
-// ÓÉÍõè÷ÇïÍê³É¡£
+ï»¿// ç”±ç‹æ¢“ç§‹å®Œæˆã€‚
 #ifndef LEVEL_DATA_H
 #define LEVEL_DATA_H
 
@@ -10,21 +10,21 @@ const int LEVEL_H = 18;
 const int LEVEL_MAX_GEMS = 32;
 const int LEVEL_MAX_ENEMIES = 16;
 
-//ÓÃÓÚÊä³ö´íÎóĞÅÏ¢
+//ç”¨äºè¾“å‡ºé”™è¯¯ä¿¡æ¯
 struct LevelError {
-    int  line = 0;     //ĞĞ£¬0±íÊ¾Õû¸öÎÄ¼ş
-    int  col = 0;      //ÁĞ£¨Èç¹ûÓĞ
-    bool fatal = true; //¾¯¸æor´íÎó
+    int  line = 0;     //è¡Œï¼Œ0è¡¨ç¤ºæ•´ä¸ªæ–‡ä»¶
+    int  col = 0;      //åˆ—ï¼ˆå¦‚æœæœ‰
+    bool fatal = true; //è­¦å‘Šoré”™è¯¯
     std::string msg;
 
     std::string Where() const;
     std::string ToString() const;
 };
 
-struct LevelGem { int x = 0, y = 0; };//±¦Ê¯Î»ÖÃ
-struct LevelEnemy { char kind = 'g'; int x = 0, y = 0; };//¹ÖÎïÖÖÀà£¬Î»ÖÃ
+struct LevelGem { int x = 0, y = 0; };//å®çŸ³ä½ç½®
+struct LevelEnemy { char kind = 'g'; int x = 0, y = 0; };//æ€ªç‰©ç§ç±»ï¼Œä½ç½®
 
-//µØÍ¼Àà£¨°üº¬ĞĞÁĞÊı£¬±¦Ê¯Î»ÖÃ£¬µĞÈËÎ»ÖÃ£¬³öÉíµã£¨spawnxy£©£¬³ö¿Ú£©
+//åœ°å›¾ç±»ï¼ˆåŒ…å«è¡Œåˆ—æ•°ï¼Œå®çŸ³ä½ç½®ï¼Œæ•Œäººä½ç½®ï¼Œå‡ºèº«ç‚¹ï¼ˆspawnxyï¼‰ï¼Œå‡ºå£ï¼‰
 struct LevelData {
     int w = 0, h = 0;
     std::vector<std::string> rows;
@@ -35,37 +35,37 @@ struct LevelData {
     int spawnX = 0, spawnY = 0;
     int exitCount = 0;
 
-    char at(int x, int y) const;//(x,y)ÊÇÊ²Ã´
+    char at(int x, int y) const;//(x,y)æ˜¯ä»€ä¹ˆ
     bool Usable() const { return w > 0 && h > 0 && (int)rows.size() == h; }
 };
 
-//µØÍ¼¼ì²âÀà
+//åœ°å›¾æ£€æµ‹ç±»
 class LevelChecker {
 public:
     LevelChecker(int w, int h) : w_(w), h_(h) {}
 
-    //¼ì²âµØÍ¼ĞÅÏ¢ÊÇ·ñºÏ¹æ£¬´íÎó»òÕß¾¯¸æĞ´Èëout
+    //æ£€æµ‹åœ°å›¾ä¿¡æ¯æ˜¯å¦åˆè§„ï¼Œé”™è¯¯æˆ–è€…è­¦å‘Šå†™å…¥out
     void Check(const std::vector<std::string>& lines,
                std::vector<LevelError>& out) const;
 
-    static bool IsTile(char c);//¼ì²â×Ö·ûÊÇ·ñºÏ·¨
-    static std::string Legend();//Õ¹Ê¾È«²¿ºÏ·¨×Ö·û
+    static bool IsTile(char c);//æ£€æµ‹å­—ç¬¦æ˜¯å¦åˆæ³•
+    static std::string Legend();//å±•ç¤ºå…¨éƒ¨åˆæ³•å­—ç¬¦
 
 private:
     int w_, h_;
 };
 
-//µØÍ¼¼ÓÔØÀà
+//åœ°å›¾åŠ è½½ç±»
 class LevelLoader {
 public:
     LevelLoader(int w, int h) : w_(w), h_(h) {}
-    //¼ÓÔØ£¬°ÑµØÍ¼Ğ´Èëout
+    //åŠ è½½ï¼ŒæŠŠåœ°å›¾å†™å…¥out
     bool Load(const std::string& path, LevelData& out,
               std::vector<LevelError>& errs) const;
-    //±£´æ
+    //ä¿å­˜
     static bool Save(const LevelData& lv, const std::string& path,
                      std::string& err);
-    //¶ÁÈ¡£¬½²textÇĞ³ÉÒ»ĞĞĞĞĞ´Èë
+    //è¯»å–ï¼Œè®²textåˆ‡æˆä¸€è¡Œè¡Œå†™å…¥
     static std::vector<std::string> SplitLines(const std::string& text);
 
 private:

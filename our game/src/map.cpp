@@ -1,4 +1,4 @@
-// ÓÉ¹ù¼ÎÍ¨ÔÚai¸¨ÖúÏÂÍê³É¡£
+ï»¿// ç”±éƒ­å˜‰é€šåœ¨aiè¾…åŠ©ä¸‹å®Œæˆã€‚
 #define NOMINMAX
 #define WIN32_LEAN_AND_MEAN
 #define _CRT_SECURE_NO_WARNINGS
@@ -55,33 +55,84 @@ static const int HUD_ROWS = 4;
 static const int ROWS = VIEW_H + HUD_ROWS;
 static const int COLS = VIEW_W * 2;
 
-static char          gFb[ROWS][COLS];
+// æ¯ä¸ªæ ¼å­å­˜ä¸€ä¸ªå®Œæ•´çš„ UTF-8 å­—ç¬¦ï¼›æ±‰å­—å ä¸¤åˆ—ï¼Œç¬¬äºŒåˆ—ç•™ç©ºç”± FlushFb è·³è¿‡ã€‚
+static string        gFb[ROWS][COLS];
 static unsigned char gFc[ROWS][COLS];
 
 static void ClearFb()
 {
     for (int y = 0; y < ROWS; ++y)
-        for (int x = 0; x < COLS; ++x) { gFb[y][x] = ' '; gFc[y][x] = C_NONE; }
+        for (int x = 0; x < COLS; ++x) { gFb[y][x] = " "; gFc[y][x] = C_NONE; }
 }
 
 static void Put(int x, int y, char ch, int color)
 {
     if (x < 0 || x >= COLS || y < 0 || y >= ROWS) return;
-    gFb[y][x] = ch;
+    gFb[y][x].assign(1, ch);
     gFc[y][x] = (unsigned char)color;
+}
+
+// ç»ˆç«¯é‡Œ CJK å­—ç¬¦å ä¸¤åˆ—ï¼›è¿”å›ä¸€ä¸ª UTF-8 å­—ç¬¦çš„æ˜¾ç¤ºå®½åº¦ã€‚
+static int GlyphWidth(const string& glyph)
+{
+    const unsigned char c = static_cast<unsigned char>(glyph[0]);
+    unsigned cp = c;
+    if ((c & 0xE0) == 0xC0 && glyph.size() >= 2)
+        cp = ((c & 0x1Fu) << 6) |
+             (static_cast<unsigned char>(glyph[1]) & 0x3Fu);
+    else if ((c & 0xF0) == 0xE0 && glyph.size() >= 3)
+        cp = ((c & 0x0Fu) << 12) |
+             ((static_cast<unsigned char>(glyph[1]) & 0x3Fu) << 6) |
+             (static_cast<unsigned char>(glyph[2]) & 0x3Fu);
+    else if ((c & 0xF8) == 0xF0 && glyph.size() >= 4)
+        cp = ((c & 0x07u) << 18) |
+             ((static_cast<unsigned char>(glyph[1]) & 0x3Fu) << 12) |
+             ((static_cast<unsigned char>(glyph[2]) & 0x3Fu) << 6) |
+             (static_cast<unsigned char>(glyph[3]) & 0x3Fu);
+
+    if (cp >= 0x1100 && (cp <= 0x115F || cp == 0x2329 || cp == 0x232A ||
+        (cp >= 0x2E80 && cp <= 0xA4CF && cp != 0x303F) ||
+        (cp >= 0xAC00 && cp <= 0xD7A3) || (cp >= 0xF900 && cp <= 0xFAFF) ||
+        (cp >= 0xFE30 && cp <= 0xFE4F) || (cp >= 0xFF00 && cp <= 0xFF60) ||
+        (cp >= 0xFFE0 && cp <= 0xFFE6))) return 2;
+    return 1;
 }
 
 static void DrawText(int row, const char* s, int color)
 {
     if (row < 0 || row >= ROWS) return;
-    for (int i = 0; s[i] && i < COLS; ++i) Put(i, row, s[i], color);
+    int col = 0;
+    for (const unsigned char* p = reinterpret_cast<const unsigned char*>(s);
+         *p && col < COLS;)
+    {
+        int len = 1;
+        if ((p[0] & 0xE0) == 0xC0) len = 2;
+        else if ((p[0] & 0xF0) == 0xE0) len = 3;
+        else if ((p[0] & 0xF8) == 0xF0) len = 4;
+
+        string glyph;
+        for (int k = 0; k < len && p[k] != 0; ++k)
+            glyph.push_back(static_cast<char>(p[k]));
+        const int width = GlyphWidth(glyph);
+        if (col + width > COLS) break;
+
+        gFb[row][col] = glyph;
+        gFc[row][col] = (unsigned char)color;
+        if (width == 2)
+        {
+            gFb[row][col + 1].clear();
+            gFc[row][col + 1] = (unsigned char)color;
+        }
+        col += width;
+        p += glyph.size();
+    }
 }
 
 static void FlushFb()
 {
     static string out;
     out.clear();
-    out.reserve(ROWS * COLS * 6);
+    out.reserve(ROWS * COLS * 8);
     out += "\x1b[H";
 
     for (int y = 0; y < ROWS; ++y)
@@ -89,6 +140,7 @@ static void FlushFb()
         int cur = -1;
         for (int x = 0; x < COLS; ++x)
         {
+            if (gFb[y][x].empty()) continue;
             int c = gFc[y][x];
             if (c != cur)
             {
@@ -232,20 +284,20 @@ bool GameMap::Load(const string& path, string& err)
             }
 
             BuildView();
-            err = "ÒÑÔØÈë " + path;
+            err = "å·²è½½å…¥ " + path;
             return true;
         }
 
-        err = "µØÍ¼ÎÄ¼şÓĞÎÊÌâ£º" + FormatErrors(errs);
+        err = "åœ°å›¾æ–‡ä»¶æœ‰é—®é¢˜ï¼š" + FormatErrors(errs);
     }
     else
     {
-        err = "Ã»ÓĞÖ¸¶¨µØÍ¼ÎÄ¼ş";
+        err = "æ²¡æœ‰æŒ‡å®šåœ°å›¾æ–‡ä»¶";
     }
 
     string err2;
     if (LoadBuiltIn(err2)) return true;
-    err += "£»ÄÚÖÃµØÍ¼Ò²²»¿ÉÓÃ£º" + err2;
+    err += "ï¼›å†…ç½®åœ°å›¾ä¹Ÿä¸å¯ç”¨ï¼š" + err2;
     return false;
 }
 
@@ -403,6 +455,35 @@ static Input ReadInput(bool& quit, bool& restart)
     return in;
 }
 
+class ClassicInputMode
+{
+public:
+    ClassicInputMode() : handle_(GetStdHandle(STD_INPUT_HANDLE))
+    {
+        DWORD mode = 0;
+        if (GetConsoleMode(handle_, &mode))
+        {
+            savedMode_ = mode;
+            if (SetConsoleMode(handle_, mode & ~(ENABLE_LINE_INPUT | ENABLE_ECHO_INPUT)))
+                active_ = true;
+        }
+        FlushConsoleInputBuffer(handle_);
+    }
+
+    void DiscardPending() const { FlushConsoleInputBuffer(handle_); }
+
+    ~ClassicInputMode()
+    {
+        if (active_) SetConsoleMode(handle_, savedMode_);
+        FlushConsoleInputBuffer(handle_);
+    }
+
+private:
+    HANDLE handle_;
+    DWORD  savedMode_ = 0;
+    bool   active_ = false;
+};
+
 static void ScreenInit()
 {
     HANDLE h = GetStdHandle(STD_OUTPUT_HANDLE);
@@ -411,7 +492,7 @@ static void ScreenInit()
         SetConsoleMode(h, mode | 0x0004                                       );
 
     SetConsoleOutputCP(CP_UTF8);
-    SetConsoleTitleW(L"ÖÕ¶ËÆïÊ¿");
+    SetConsoleTitleW(L"ç»ˆç«¯éª‘å£«");
     system("cls");
 }
 
@@ -431,19 +512,19 @@ static void DrawHud(const GameMap& map, int gems, int deaths, float seconds,
 {
     char line[128];
 
-    snprintf(line, sizeof(line), " ÖÕ¶ËÆïÊ¿  ±¦Ê¯ %d/%d   ÓÃÊ± %.1fs   Ê§Îó %d",
+    snprintf(line, sizeof(line), " ç»ˆç«¯éª‘å£«  å®çŸ³ %d/%d   ç”¨æ—¶ %.1fs   å¤±è¯¯ %d",
              gems, map.GemTotal(), seconds, deaths);
     DrawText(VIEW_H, line, C_HUD);
 
     DrawText(VIEW_H + 1,
-             " A/D ÒÆ¶¯   SPACE Ìø   SHIFT ³å´Ì   R ÖØÀ´   Q ÍË³ö", C_NONE);
+             " A/D ç§»åŠ¨   SPACE è·³   SHIFT å†²åˆº   R é‡æ¥   Q é€€å‡º", C_NONE);
 
     DrawText(VIEW_H + 2, msg, win ? C_EXIT : C_WARN);
 
     if (map.GemLeft() == 0)
-        DrawText(VIEW_H + 3, " ±¦Ê¯¼¯ÆëÁË£¡È¥×îÓÒ±ßµÄ E ³ö¿Ú", C_EXIT);
+        DrawText(VIEW_H + 3, " å®çŸ³é›†é½äº†ï¼å»æœ€å³è¾¹çš„ E å‡ºå£", C_EXIT);
     else
-        DrawText(VIEW_H + 3, " ÏÈ°Ñ 'o' È«²¿ÊÕ¼¯£¬³ö¿Ú²Å»á´ò¿ª", C_NONE);
+        DrawText(VIEW_H + 3, " å…ˆæŠŠ 'o' å…¨éƒ¨æ”¶é›†ï¼Œå‡ºå£æ‰ä¼šæ‰“å¼€", C_NONE);
 }
 
 static void Pause(int ms)
@@ -453,6 +534,7 @@ static void Pause(int ms)
 
 int RunClassicGame(const std::string& levelPath)
 {
+    ClassicInputMode inputMode;
     ScreenInit();
     HideCursor(true);
 
@@ -461,8 +543,8 @@ int RunClassicGame(const std::string& levelPath)
     if (!map.Load(levelPath, err))
     {
         HideCursor(false);
-        printf("\n[´íÎó] µØÍ¼ÔØÈëÊ§°Ü£º\n%s\n", err.c_str());
-        printf("°´ÈÎÒâ¼ü·µ»Ø²Ëµ¥...\n");
+        printf("\n[é”™è¯¯] åœ°å›¾è½½å…¥å¤±è´¥ï¼š\n%s\n", err.c_str());
+        printf("æŒ‰ä»»æ„é”®è¿”å›èœå•...\n");
         return 1;
     }
 
@@ -473,7 +555,7 @@ int RunClassicGame(const std::string& levelPath)
     int   deaths  = 0;
     float seconds = 0.0f;
     int   gems    = 0;
-    char  msg[128] = "ÊÕ¼¯È«²¿±¦Ê¯£¬È»ºó×ßµ½ E";
+    char  msg[128] = "æ”¶é›†å…¨éƒ¨å®çŸ³ï¼Œç„¶åèµ°åˆ° E";
 
     Camera cam;
     cam.Follow(player.body.x, player.body.y);
@@ -487,6 +569,7 @@ int RunClassicGame(const std::string& levelPath)
 
     while (!quit && !win)
     {
+        inputMode.DiscardPending();
         Input in = ReadInput(quit, restart);
         if (restart) break;
 
@@ -507,7 +590,7 @@ int RunClassicGame(const std::string& levelPath)
             if (got > 0)
             {
                 gems += got;
-                snprintf(msg, sizeof(msg), "³Ôµ½±¦Ê¯ x%d£¨»¹Ê£ %d£©", got, map.GemLeft());
+                snprintf(msg, sizeof(msg), "åƒåˆ°å®çŸ³ x%dï¼ˆè¿˜å‰© %dï¼‰", got, map.GemLeft());
             }
 
             for (int i = 0; i < map.EnemyTotal(); ++i)
@@ -524,7 +607,7 @@ int RunClassicGame(const std::string& levelPath)
                 player.body.vx = 0.0f;
                 player.body.vy = 0.0f;
                 player.invuln = 1.0f;
-                snprintf(msg, sizeof(msg), "±»×²ÁË£¡»Øµ½³öÉúµã£¨Ê§Îó %d£©", deaths);
+                snprintf(msg, sizeof(msg), "è¢«æ’äº†ï¼å›åˆ°å‡ºç”Ÿç‚¹ï¼ˆå¤±è¯¯ %dï¼‰", deaths);
                 break;
             }
 
@@ -569,12 +652,12 @@ int RunClassicGame(const std::string& levelPath)
         {
             ClearFb();
             char line[128];
-            snprintf(line, sizeof(line), "Í¨¹Ø£¡ÓÃÊ± %.1fs£¬Ê§Îó %d ´Î", seconds, deaths);
+            snprintf(line, sizeof(line), "é€šå…³ï¼ç”¨æ—¶ %.1fsï¼Œå¤±è¯¯ %d æ¬¡", seconds, deaths);
             DrawText(10, "========================================", C_EXIT);
-            DrawText(11, "            Í¨  ¹Ø", C_EXIT);
+            DrawText(11, "            é€š  å…³", C_EXIT);
             DrawText(12, line, C_EXIT);
             DrawText(13, "========================================", C_EXIT);
-            snprintf(line, sizeof(line), "             %d Ãëºó»Øµ½±êÌâ", i);
+            snprintf(line, sizeof(line), "             %d ç§’åå›åˆ°æ ‡é¢˜", i);
             DrawText(15, line, C_NONE);
             FlushFb();
             Pause(1000);
