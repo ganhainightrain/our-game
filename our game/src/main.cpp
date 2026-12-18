@@ -5,6 +5,7 @@
 
 #include "debug.h"
 #include "editor.h"
+#include "classic_editor.h"
 #include "level.h"
 #include "map.h"
 #include "micro_light.h"
@@ -82,24 +83,38 @@ int PlayPreview(const LevelData& level) {
     return RunMicroLight(1, args, {}, &level);
 }
 
+// 两个编辑器共用关卡格式，各自读写独立的文件。
+std::string ClassicLevel(const std::string& level) {
+    return (fs::path(level).parent_path() / "classic.txt").string();
+}
+
+int PlayClassic(const std::string& path) {
+    std::error_code error;
+    if (!fs::exists(path, error) && !error) return RunClassicGame({});
+    return RunClassicGame(path);
+}
+
 int Menu(char* exe, const std::string& level) {
+    const auto classic = ClassicLevel(level);
     std::string choice;
     for (;;) {
         std::cout << "\n终端骑士\n"
                      "1  开始游戏\n"
-                     "2  编辑关卡\n"
-                     "3  校验关卡\n"
+                     "2  游玩新版编辑关卡\n"
+                     "3  编辑关卡（新版 · 完整游戏）\n"
                      "4  经典模式\n"
-                     "5  游玩编辑关卡\n"
+                     "5  编辑经典关卡（原版）\n"
+                     "6  校验新版关卡\n"
                      "0  退出\n"
                      "选择: " << std::flush;
         if (!std::getline(std::cin, choice) || choice == "0") return 0;
         char* args[] = {exe, nullptr};
         if (choice == "1") RunMicroLight(1, args);
-        else if (choice == "2") LevelEditor().Run(level, PlayPreview);
-        else if (choice == "3") CheckLevel(level);
-        else if (choice == "4") RunClassicGame({});
-        else if (choice == "5") RunMicroLight(1, args, level);
+        else if (choice == "2") RunMicroLight(1, args, level);
+        else if (choice == "3") LevelEditor().Run(level, PlayPreview);
+        else if (choice == "4") PlayClassic(classic);
+        else if (choice == "5") Classic::LevelEditor().Run(classic);
+        else if (choice == "6") CheckLevel(level);
         else std::cout << "无效选项\n";
     }
 }
@@ -112,11 +127,14 @@ int main(int argc, char** argv) {
         const std::string_view mode = argv[1];
         if (mode == "--menu") return Menu(argv[0], DefaultLevel());
         if (mode == "--debug") { DebugConsole().RunLoop(); return 0; }
-        if (mode == "--editor" || mode == "--check" || mode == "--classic") {
+        if (mode == "--classic-editor")
+            return Classic::LevelEditor().Run(argc > 2 ? argv[2] : ClassicLevel(DefaultLevel()));
+        if (mode == "--classic")
+            return argc > 2 ? RunClassicGame(argv[2]) : PlayClassic(ClassicLevel(DefaultLevel()));
+        if (mode == "--editor" || mode == "--check") {
             const std::string path = argc > 2 ? argv[2] : DefaultLevel();
             if (mode == "--editor") return LevelEditor().Run(path, PlayPreview);
-            if (mode == "--check") return CheckLevel(path);
-            return RunClassicGame(argc > 2 ? path : std::string{});
+            return CheckLevel(path);
         }
     }
 

@@ -941,6 +941,7 @@ int RunMicroLight(int argc, char** argv, const std::string& levelPath, const Lev
                      "  --play [--level FILE] play Micro Light\n"
                      "  --classic [FILE]      play the classic map\n"
                      "  --editor [FILE]       level editor\n"
+                     "  --classic-editor [FILE] original editor for classic mode\n"
                      "  --check [FILE]        validate a map\n"
                      "  --debug               debug console\n";
         return 0;

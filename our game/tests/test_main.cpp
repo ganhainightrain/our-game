@@ -4,6 +4,7 @@
 #include <windows.h>
 
 #include "editor.h"
+#include "classic_editor.h"
 #include "map.h"
 #include "level.h"
 #include "player.h"
@@ -487,6 +488,22 @@ int main()
     TestEditor();
     TestRegression();
     TestEditingAndClassic();
+
+    // 两个同名类在同一个程序中分别读写各自的关卡。
+    Classic::LevelEditor classic;
+    LevelEditor modern;
+    string err;
+    Check(classic.LoadFrom("data/classic.txt",err) && modern.LoadFrom("data/level1.txt",err),
+          "两个编辑器同时载入各自的地图");
+    const int oldCount = modern.GemCount();
+    const char* copy = "tests/bin/classic-copy.txt";
+    GameMap game;
+    Check(classic.SaveTo(copy,err) && game.Load(copy,err) &&
+          game.GemTotal()==classic.GemCount() && game.SpawnX()==classic.Data().spawnX &&
+          game.SpawnY()==classic.Data().spawnY && game.EnemyTotal()==classic.EnemyCount(),
+          "原版保存的地图可由经典模式读取");
+    Check(modern.GemCount()==oldCount && !modern.Dirty(), "原版保存不影响新版草稿");
+    remove(copy);
 
     printf("\n===== 结果：通过 %d 项，失败 %d 项 =====\n", g_pass, g_fail);
     return g_fail == 0 ? 0 : 1;

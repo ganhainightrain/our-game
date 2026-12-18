@@ -15,7 +15,7 @@ set "SOURCES="our game\src\physics.cpp" "our game\src\b_phys\player.cpp" "our ga
 if /i "%~1"=="test" goto test
 if /i "%~1"=="vs" goto vs
 if /i "%~1"=="tools-test" goto tools_test
-cl /nologo /std:c++20 /EHsc /W4 /utf-8 /O2 /I"our game\include" /Fo"build\\" %SOURCES% "our game\src\d_tools\game_debug.cpp" "our game\src\main.cpp" "our game\src\micro_light.cpp" "our game\src\map.cpp" "our game\src\level.cpp" "our game\src\editor.cpp" "our game\src\debug.cpp" "our game\src\debug_settings.cpp" "our game\src\replay.cpp" /Fe"build\micro_light.exe" /link user32.lib
+cl /nologo /std:c++20 /EHsc /W4 /utf-8 /O2 /I"our game\include" /Fo"build\\" %SOURCES% "our game\src\d_tools\game_debug.cpp" "our game\src\main.cpp" "our game\src\micro_light.cpp" "our game\src\map.cpp" "our game\src\level.cpp" "our game\src\editor.cpp" "our game\src\classic_editor.cpp" "our game\src\debug.cpp" "our game\src\debug_settings.cpp" "our game\src\replay.cpp" /Fe"build\micro_light.exe" /link user32.lib
 exit /b %errorlevel%
 :test
 cl /nologo /std:c++20 /EHsc /W4 /utf-8 /Od /Zi /I"our game\include" /Itests /Fo"build\\" %SOURCES% tests\test_main.cpp tests\physics_test.cpp tests\player_test.cpp tests\combat_test.cpp tests\campaign_test.cpp /Fe"build\b_tests.exe" /Fd"build\b_tests.pdb"
@@ -25,7 +25,7 @@ exit /b %errorlevel%
 :tools_test
 if not exist "our game\tests\bin" mkdir "our game\tests\bin"
 pushd "our game"
-cl /nologo /std:c++20 /EHsc /W3 /utf-8 /Iinclude src\level.cpp src\replay.cpp src\editor.cpp src\map.cpp src\physics.cpp src\b_phys\player.cpp src\d_tools\game_debug.cpp tests\test_main.cpp /Fe:tests\bin\tests.exe /Fo:tests\bin\
+cl /nologo /std:c++20 /EHsc /W3 /utf-8 /Iinclude src\level.cpp src\replay.cpp src\editor.cpp src\classic_editor.cpp src\map.cpp src\physics.cpp src\b_phys\player.cpp src\d_tools\game_debug.cpp tests\test_main.cpp /Fe:tests\bin\tests.exe /Fo:tests\bin\
 if errorlevel 1 (
     popd
     exit /b 1

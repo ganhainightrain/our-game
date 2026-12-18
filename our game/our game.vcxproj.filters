@@ -33,6 +33,9 @@
     <ClInclude Include="include\editor.h">
       <Filter>头文件</Filter>
     </ClInclude>
+    <ClInclude Include="include\classic_editor.h">
+      <Filter>头文件</Filter>
+    </ClInclude>
     <ClInclude Include="include\enemy.h">
       <Filter>头文件</Filter>
     </ClInclude>
@@ -90,6 +93,9 @@
       <Filter>源文件</Filter>
     </ClCompile>
     <ClCompile Include="src\editor.cpp">
+      <Filter>源文件</Filter>
+    </ClCompile>
+    <ClCompile Include="src\classic_editor.cpp">
       <Filter>源文件</Filter>
     </ClCompile>
     <ClCompile Include="src\debug.cpp">

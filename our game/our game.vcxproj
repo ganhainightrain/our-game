@@ -154,6 +154,7 @@
     <ClInclude Include="include\debug.h" />
     <ClInclude Include="include\debug_settings.h" />
     <ClInclude Include="include\editor.h" />
+    <ClInclude Include="include\classic_editor.h" />
     <ClInclude Include="include\enemy.h" />
     <ClInclude Include="include\game_console.h" />
     <ClInclude Include="include\game_debug.h" />
@@ -175,6 +176,7 @@
     <ClCompile Include="src\physics.cpp" />
     <ClCompile Include="src\level.cpp" />
     <ClCompile Include="src\editor.cpp" />
+    <ClCompile Include="src\classic_editor.cpp" />
     <ClCompile Include="src\debug.cpp" />
     <ClCompile Include="src\debug_settings.cpp" />
     <ClCompile Include="src\replay.cpp" />
