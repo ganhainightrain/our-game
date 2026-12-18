@@ -296,3 +296,8 @@ FodyWeavers.xsd
 # D self-test artifacts
 our game/tests/bin/
 our game/_t_*.txt
+
+# Local Windows shortcut, debug state and test backup
+/start.lnk
+/our game/saved.txt
+/our game/_t_edit.txt.bak
