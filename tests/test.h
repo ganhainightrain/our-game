@@ -1,3 +1,4 @@
+// 由王梓秋在ai辅助下完成。
 #pragma once
 #include "combat.h"
 #include <cmath>

@@ -1,3 +1,4 @@
+// 由蒋铭臻在ai辅助下完成。
 #include "enemy.h"
 #include "combat.h"
 #include <algorithm>
@@ -6,7 +7,6 @@ void Shooter::Update(const Player& p, const TileMapView& m, float dt) {
     if (!Alive() || dt <= 0) return;
     const float speed = Reinforced() ? BULLET_SPEED * 1.20f : BULLET_SPEED;
     const float range = Reinforced() ? 9.5f : BULLET_RANGE;
-    // Fixed capacity: no allocations or container growth in Update.
     for (auto& b : bullets) {
         if (!b.active) continue;
         const float step = std::min(speed * dt, b.remaining);
@@ -18,7 +18,6 @@ void Shooter::Update(const Player& p, const TileMapView& m, float dt) {
         b.remaining -= step;
         if (b.remaining <= 0 || (b.body.vx == 0 && b.body.vy == 0) ||
             !Combat::LineClear(m, oldX, oldY, b.body.x, b.body.y)) b.active = false;
-        // Compare requested and actual displacement to detect either blocked axis.
         if (std::fabs(b.body.x - oldX - dx) > 0.001f ||
             std::fabs(b.body.y - oldY - dy) > 0.001f) b.active = false;
     }

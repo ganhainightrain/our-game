@@ -1,3 +1,4 @@
+// 由蒋铭臻完成。
 #include "player.h"
 #include "tuning.h"
 #include <algorithm>
@@ -17,7 +18,6 @@ void Player::Reset(float x, float y) {
     airJumpReady = tookAirJump = false;
     dashBuffer = attackBuffer = 0;
     state = PState::Idle;
-    // Attack serial stays monotonic across respawns; enemies may survive.
 }
 void Player::DebugSetPos(float x, float y) {
     body.x = x; body.y = y; body.vx = body.vy = 0; body.onGround = false;
@@ -52,7 +52,7 @@ bool Player::Hurt(int damage, float fromX) {
 void Player::Update(const Input& in, const TileMapView& m, float dt) {
     tookAirJump = false;
     if (!std::isfinite(dt) || dt <= 0 || !Alive()) { UpdateState(); return; }
-    dt = std::min(dt, STEP); // Caller owns the fixed-step accumulator.
+    dt = std::min(dt, STEP);
     invuln = Tick(invuln, dt); dashCd = Tick(dashCd, dt); hurtTime = Tick(hurtTime, dt);
     if (dashing && dashTime <= 0.00001f) { dashing = false; body.vx = facing * MAX_VX; }
     body.onGround = GroundProbe(m, body);

@@ -1,7 +1,7 @@
+// 由蒋铭臻完成。
 #pragma once
 #include "enemy.h"
 namespace Combat {
-// Deterministic baseline from the manual; no global random state.
 int Damage(int attack, int defense);
 bool Overlap(const Body&, const Body&);
 bool LineClear(const TileMapView&, float x0, float y0, float x1, float y1);
@@ -21,6 +21,5 @@ struct Feedback {
     void Hit(Enemy& enemy, int power, int direction, ImpactKind kind);
     void AddImpact(Impact impact);
 };
-// Enemy objects must stay at stable addresses during a fight.
 Feedback Resolve(Player&, Enemy* const* enemies, int count, const TileMapView&);
 }

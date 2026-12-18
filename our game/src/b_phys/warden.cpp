@@ -1,3 +1,4 @@
+// 由郭嘉通完成。
 #include "warden.h"
 #include "combat.h"
 #include <algorithm>
@@ -45,7 +46,7 @@ bool Warden::ApplyBlast(Player& player, const TileMapView& map) const {
 void Warden::OnHit(int damage, int) {
     if (!Alive() || !Vulnerable()) return;
     hp = std::max(0, hp - damage);
-    hurtTime = 0.17f; // Flash only. Player hits do not stop the boss state machine.
+    hurtTime = 0.17f;
     if (!Alive()) for (auto& b : shots) b.active = false;
 }
 void Warden::Spawn(float x, float y, float vx, float vy, float length, float size, int attack) {
@@ -87,7 +88,6 @@ void Warden::Update(const Player& player, const TileMapView& map, float dt) {
     const float x = body.x + body.w/2;
     const float y = body.y + body.h*0.43f;
     if (mode == Mode::Open) {
-        // Start the combat when the player approaches. The entry pad is safe.
         if (timer > 0 || !player.Alive() || std::fabs(player.body.x-x) > 23) return;
         direction = player.body.x + player.body.w/2 < x ? -1 : 1;
         static constexpr Move early[] = {Move::Charge,Move::GroundWave,Move::Fan,Move::Blast};

@@ -1,3 +1,4 @@
+// 由王梓秋在ai辅助下完成。
 #include "test.h"
 void PlayerTests() {
     TestMap data(100, 30); auto m = data.View();
@@ -17,7 +18,6 @@ void PlayerTests() {
     p.Update(in, m, STEP); in = {}; float low = p.body.y;
     for (int i = 0; i < 45; ++i) { p.Update(in, m, STEP); low = std::min(low, p.body.y); }
     CHECK(low > high + 1);
-    // Coyote windows at 80 ms and 120 ms, after actual support removal.
     for (int delay : {4, 7}) {
         p.Reset(10, 27.2f); p.Update({}, m, STEP);
         p.body.y -= 2; p.body.onGround = false;
@@ -28,7 +28,7 @@ void PlayerTests() {
     p.Reset(10, 26.7f); p.body.vy = 10;
     in = {}; in.jumpPressed = in.jumpHeld = true; p.Update(in, m, STEP); in.jumpPressed = false;
     for (int i = 0; i < 3; ++i) p.Update(in, m, STEP);
-    CHECK(p.body.vy < 0); // Buffered jump on landing.
+    CHECK(p.body.vy < 0);
     p.Reset(10, 20); in = {}; in.dashPressed = true;
     for (int i = 0; i < 9; ++i) {
         p.Update(in, m, STEP); in.dashPressed = false;
@@ -53,7 +53,7 @@ void PlayerTests() {
     for (int i = 0; i < 6; ++i) p.Update({},m,STEP);
     CHECK(p.Combo() == 2); CHECK(p.AttackId() == serial + 1);
     for (int i = 0; i < 16; ++i) { in.attackPressed = true; p.Update(in,m,STEP); }
-    CHECK(p.AttackId() <= serial + 2); // Two-stage chain, then a new attack.
+    CHECK(p.AttackId() <= serial + 2);
     p.Reset(10,27.2f);
     in = {}; in.jumpPressed = in.jumpHeld = true;
     p.Update(in,m,STEP); CHECK(p.AirJumpReady());

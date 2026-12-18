@@ -1,3 +1,4 @@
+// 由王梓秋在ai辅助下完成。
 #include "test.h"
 #include "skills.h"
 #include <chrono>
@@ -9,7 +10,7 @@ void CombatTests() {
     p.Update(in,m,STEP); p.Update({},m,STEP); p.Update({},m,STEP);
     auto feedback = Combat::Resolve(p,list,1,m);
     CHECK(feedback.hits == 1); CHECK(e.hp == 3); CHECK(Near(feedback.hitstop,HITSTOP));
-    Combat::Resolve(p,list,1,m); CHECK(e.hp == 3); // Never multi-hit within active frames.
+    Combat::Resolve(p,list,1,m); CHECK(e.hp == 3);
     e.OnHit(100,1); const float deadX = e.body.x;
     e.Update(p,m,STEP); CHECK(e.body.x == deadX);
     CHECK(Combat::Resolve(p,list,1,m).hits == 0);
@@ -20,7 +21,7 @@ void CombatTests() {
     Shooter shooter(10,18); p.Reset(5,17.2f);
     for (int i=0;i<120;++i) shooter.Update(p,m,STEP);
     int bullets=0; for(const auto& b:shooter.bullets) bullets+=b.active;
-    CHECK(bullets == 0); // Wall occludes shooting.
+    CHECK(bullets == 0);
     data.cells[17][8] = data.cells[18][8] = '.'; m=data.View();
     shooter.Update(p,m,STEP);
     CHECK(shooter.Telegraph());
@@ -33,7 +34,6 @@ void CombatTests() {
     for(int i=0;i<300;++i) shooter.Update(p,m,STEP);
     bullets=0; for(const auto& b:shooter.bullets) bullets+=b.active;
     CHECK(bullets <= MAX_BULLETS);
-    // Projectiles are consumed on contact, including dash invulnerability.
     Shooter touch(20,18); Enemy* touchList[]{&touch};
     p.Reset(5,17.2f);
     touch.bullets[0].active=true; touch.bullets[0].body=p.body;
@@ -44,7 +44,6 @@ void CombatTests() {
     p.Reset(5,17.2f); in={}; in.dashPressed=true; p.Update(in,m,STEP);
     touch.bullets[0].active=true; touch.bullets[0].body=p.body;
     CHECK(!Combat::Resolve(p,touchList,1,m).playerHurt); CHECK(p.hp==5);
-    // A diagonal projectile must vanish as soon as either swept axis hits a wall.
     data.cells[17][8]='#'; m=data.View();
     auto& shot=touch.bullets[0];
     shot.active=true; shot.remaining=8;
@@ -151,7 +150,6 @@ void CombatTests() {
     latePatrol.Update(target,lateMap,STEP);
     CHECK(earlyPatrol.body.vx < 0 && latePatrol.body.vx > WALK_SPEED);
 
-    // Deterministic 20-minute simulation and bounded enemy updates.
     Walker a(15,18), b(15,18); Flyer f(20,5); Shooter s(30,18);
     const auto start=std::chrono::steady_clock::now();
     for(int i=0;i<72000;++i) {

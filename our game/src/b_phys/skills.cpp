@@ -1,3 +1,4 @@
+// 由蒋铭臻完成。
 #include "skills.h"
 #include <algorithm>
 #include <cmath>
@@ -36,7 +37,6 @@ Combat::Feedback PlayerSkills::Update(const Input& input, const Player& player, 
             if (std::hypot(dx, dy) <= player.PulseRadius() && Combat::LineClear(map, x, y, x + dx, y + dy))
                 result.Hit(*enemy, 4, dx >= 0 ? 1 : -1, ImpactKind::Pulse);
         }
-        // A pulse can clear incoming bolts even if it does not hit their caster.
         for (int i = 0; i < count; ++i) {
             auto* enemy = enemies[i];
             if (!enemy || !enemy->Alive()) continue;

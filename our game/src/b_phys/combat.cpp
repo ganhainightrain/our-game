@@ -1,3 +1,4 @@
+// 由蒋铭臻完成。
 #include "combat.h"
 #include <algorithm>
 #include <cmath>
@@ -10,7 +11,6 @@ bool Overlap(const Body& a, const Body& b) {
     return AabbOverlap(a.x, a.y, a.w, a.h, b.x, b.y, b.w, b.h);
 }
 bool LineClear(const TileMapView& m, float x0, float y0, float x1, float y1) {
-    // Grid DDA: visit every crossed solid tile, including long diagonal shots.
     int x = static_cast<int>(std::floor(x0)), y = static_cast<int>(std::floor(y0));
     const int endX = static_cast<int>(std::floor(x1)), endY = static_cast<int>(std::floor(y1));
     const float dx = x1 - x0, dy = y1 - y0;

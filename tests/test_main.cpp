@@ -1,3 +1,4 @@
+// 由王梓秋在ai辅助下完成。
 #include "test.h"
 void CampaignTests();
 int checks = 0, failures = 0;

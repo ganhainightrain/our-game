@@ -1,3 +1,4 @@
+// 由王梓秋在ai辅助下完成。
 #include "debug.h"
 #include <cstdio>
 #include <fstream>
@@ -79,7 +80,7 @@ public:
         if (a.size() < 3) throw DebugError("用法: tp <列> <行>");
 
         DebugSettings& s = c.Settings();
-        s.tpX = stoi(a[1]);          // string 转 int
+        s.tpX = stoi(a[1]);
         s.tpY = stoi(a[2]);
         printf("传送请求: (%d,%d)\n", s.tpX, s.tpY);
     }
@@ -253,8 +254,6 @@ public:
     }
 };
 
-// 二、命令台的实现
-
 DebugConsole::DebugConsole()
 {
     Register(make_unique<HelpCommand>());
@@ -295,7 +294,7 @@ vector<string> DebugConsole::Split(const string& line)
 {
     vector<string> out;
     string word;
-    for (char ch : line)                       // 范围 for
+    for (char ch : line)
     {
         if (ch == ' ' || ch == '\t')
         {
@@ -313,9 +312,9 @@ vector<string> DebugConsole::Split(const string& line)
 bool DebugConsole::Execute(const string& line)
 {
     vector<string> args = Split(line);
-    if (args.empty()) return true;                       // 空行，什么都不做
+    if (args.empty()) return true;
 
-    if (args[0] == "quit" || args[0] == "exit") return false;   // 特例：退出
+    if (args[0] == "quit" || args[0] == "exit") return false;
 
     DebugCommand* cmd = Find(args[0]);
     if (cmd == nullptr)
@@ -326,9 +325,9 @@ bool DebugConsole::Execute(const string& line)
 
     try
     {
-        cmd->Execute(args, *this);      // 多态：这行不知道具体是哪个命令
+        cmd->Execute(args, *this);
     }
-    catch (const exception& e)          // 参数少、文件打不开、stoi 失败都到这里
+    catch (const exception& e)
     {
         printf("[错误] %s\n", e.what());
     }
@@ -342,8 +341,8 @@ void DebugConsole::RunLoop()
     while (true)
     {
         printf("> ");
-        if (!getline(cin, line)) break;   // 输入结束了
-        if (!Execute(line)) break;        // 用户敲了 quit
+        if (!getline(cin, line)) break;
+        if (!Execute(line)) break;
     }
     printf("=== 命令台关闭，游戏继续 ===\n");
 }
@@ -418,7 +417,7 @@ void DebugConsole::LoadFrom(const string& path)
 void DebugConsole::PrintHelp() const
 {
     printf("命令一览（共 %d 条，按字母序）：\n", (int)commands.size());
-    for (const auto& [name, cmd] : commands)     // C++17 结构化绑定
+    for (const auto& [name, cmd] : commands)
     {
         printf("  %s\n", cmd->Usage().c_str());
     }

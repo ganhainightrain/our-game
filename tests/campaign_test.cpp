@@ -1,3 +1,4 @@
+// 由王梓秋在ai辅助下完成。
 #include "test.h"
 #include "campaign.h"
 #include "skills.h"
@@ -30,8 +31,6 @@ bool ClearAt(const TileMapView& map, Cell at) {
     return !OverlapSolid(map,b.x,b.y,b.w,b.h) && GroundProbe(map,b);
 }
 
-// Try actual 60 Hz movement from resting positions. Actions are short runs, jumps,
-// air jumps and dashes. Hazards are excluded, so success does not depend on tanking damage.
 bool Route(const World& world, Cell from, Cell to) {
     const WorldView scene(world);
     const auto& map = scene.map;
@@ -131,7 +130,6 @@ void CampaignTests() {
     CHECK(world.NearbyPickup(At(AtZone(Pump,{37,15}),0).body,true)==0);
     CHECK(world.NearbyPickup(At(AtZone(Pump,{37,14}),0).body,true)<0);
     {
-        // The first broken flight has a 4-tile rise. A full single jump cannot reach it.
         auto p = At(AtZone(Pump,{53,15}),world.abilities);
         const float ground = p.body.y+p.body.h;
         float peak = ground;
@@ -236,7 +234,6 @@ void CampaignTests() {
     CHECK(beforeUnlock.NearbyPickup(nearCapacitor,false)==0 && beforeUnlock.NearbyPickup(nearCapacitor,true)==0);
     CHECK(beforeUnlock.TakePickup(0) && beforeUnlock.TakePickup(1));
 
-    // Each optional district is physically connected and its upgrades are one-time rewards.
     World bonus = world;
     bonus.Enter(Cistern);
     CHECK(Route(bonus,{186,35},{185,31}));

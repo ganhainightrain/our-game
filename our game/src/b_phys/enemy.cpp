@@ -1,3 +1,4 @@
+// 由蒋铭臻完成。
 #include "enemy.h"
 #include <algorithm>
 #include <cmath>
@@ -86,5 +87,5 @@ void Flyer::Update(const Player&, const TileMapView& m, float dt) {
     if (body.vx == 0) direction = -direction;
     const float target = baseY + std::sin(phase * 6.2831853f / FLY_PERIOD) * FLY_AMPLITUDE;
     body.vy = (target - body.y) / dt;
-    MoveY(m, body, target - body.y, false); // Flyers pass through '=' only.
+    MoveY(m, body, target - body.y, false);
 }

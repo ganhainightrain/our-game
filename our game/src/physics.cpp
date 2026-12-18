@@ -1,3 +1,4 @@
+// 由蒋铭臻完成。
 #include "physics.h"
 #include <cmath>
 namespace {
@@ -15,7 +16,7 @@ bool GroundProbe(const TileMapView& m, const Body& b) {
     if (b.vy < 0 || b.w <= 0 || b.h <= 0) return false;
     const float bottom = b.y + b.h;
     const int row = Cell(bottom + 0.05f);
-    if (bottom > row + SKIN) return false; // No grounding inside one-way tiles.
+    if (bottom > row + SKIN) return false;
     for (int x = Cell(b.x + SKIN); x <= Cell(b.x + b.w - SKIN); ++x)
         if (SolidTile(m.at(x, row)) || m.at(x, row) == '=') return true;
     return false;

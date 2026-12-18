@@ -1,3 +1,4 @@
+// 由郭嘉通在ai辅助下完成。
 #define NOMINMAX
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>

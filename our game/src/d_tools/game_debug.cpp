@@ -1,3 +1,4 @@
+// 由王梓秋完成。
 #include "game_debug.h"
 #include "campaign.h"
 
@@ -12,8 +13,6 @@ namespace {
 
     bool Is(const char* a, const char* b) { return std::strcmp(a, b) == 0; }
 
-    // 严格整数：拒绝 "12abc"、""、溢出。范围外也算失败 —— 这样
-    // "-tp 9999 3" 和 "-tp 12" 能报出两条不同的错。
     bool ParseInt(const char* s, int& out, int lo, int hi) {
         if (!s || !*s) return false;
         char* end = nullptr;
@@ -32,12 +31,10 @@ namespace {
         return DebugParse::Error;
     }
 
-} // namespace
+}
 
 DebugParse DebugParseArgs(int argc, char** argv, DebugFlags& out,
     char* err, int errCap) {
-    // 先攒在本地，整条命令解析成功才交给调用方。这样中途报错时
-    // out 仍是全关的默认值，不会有"半截配置"带进游戏。
     out = DebugFlags{};
     DebugFlags f;
     if (err && errCap > 0) err[0] = '\0';
@@ -62,7 +59,6 @@ DebugParse DebugParseArgs(int argc, char** argv, DebugFlags& out,
 
         if (Is(a, "-give")) {
             int n = 1;
-            // 只有下一个 token 是数字才吃掉它，否则 "-give -god" 里的 -god 仍然生效
             if (i + 1 < argc && argv[i + 1] && argv[i + 1][0] != '-') {
                 if (!ParseInt(argv[i + 1], n, 1, 999))
                     return Fail(err, errCap, "-give needs a count 1..999, got '%s'", argv[i + 1]);
@@ -150,7 +146,6 @@ bool DebugFindFreeTile(DebugBlockedFn blocked, void* user,
     for (int r = 1; r <= kMaxRing; ++r) {
         for (int dy = -r; dy <= r; ++dy) {
             for (int dx = -r; dx <= r; ++dx) {
-                // 只走这一圈的边缘
                 if (dx != -r && dx != r && dy != -r && dy != r) continue;
                 if (freeAt(wantX + dx, wantY + dy)) {
                     outX = wantX + dx;
@@ -216,10 +211,10 @@ void DebugFpsText(const FpsCounter& c, char* buf, int cap) {
 
 bool DebugHotkey(int vk, DebugFlags& f) {
     switch (vk) {
-    case 0x70: f.fps = !f.fps;   return true;   // F1
-    case 0x71: f.boxes = !f.boxes; return true;   // F2
-    case 0x72: f.god = !f.god;   return true;   // F3
-    case 0x73: f.diagnostics = !f.diagnostics; return true; // F4
+    case 0x70: f.fps = !f.fps;   return true;
+    case 0x71: f.boxes = !f.boxes; return true;
+    case 0x72: f.god = !f.god;   return true;
+    case 0x73: f.diagnostics = !f.diagnostics; return true;
     default:   return false;
     }
 }

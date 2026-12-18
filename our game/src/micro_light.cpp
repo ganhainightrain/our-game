@@ -1,9 +1,4 @@
-//  按键： A / D 移动    SPACE 跳    R 重来    Q 退出
-//
-//  地图文件格式：18 行，每行 108 个字符
-//  图例：  # 墙    = 单向平台    . 空气    o 宝石
-//          g 巡逻怪   f 飞行怪   @ 出生点   E 出口
-// =====================================================================
+// 由李松原完成。
 #define NOMINMAX
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
@@ -27,11 +22,6 @@
 #include "campaign.h"
 #include "warden.h"
 using namespace std;
-// =====================================================================
-//  1. 地图数据
-//     MAP_W 必须等于每行的字符数；MAP_H 必须等于行数。
-//     这两个数字和下面那张表是"人工约定"，所以载入时要校验（见 loadLevel）。
-// =====================================================================
 static const int MAP_W = 108;
 static const int MAP_H = 18;
 static const char* MAP[MAP_H] = {
@@ -55,12 +45,8 @@ static const char* MAP[MAP_H] = {
     "############################################################################################################",
 
 };
-// 运行时地形：实体被抽走，只剩 # = . E
 static char gMap[MAP_H][MAP_W + 1];
 static int gMapWidth = MAP_W;
-// =====================================================================
-//  2. 颜色与帧缓冲
-// =====================================================================
 enum Color : unsigned char {
     C_NONE, C_WALL, C_PLAT, C_PLAYER, C_ENEMY, C_FLY, C_GEM, C_EXIT,
     C_HUD, C_WARN, C_TRAIL, C_BOLT, C_SLASH, C_PULSE, C_BACK, C_FLASH,
@@ -163,7 +149,6 @@ static void flushFB(HANDLE output, bool console) {
         if (WriteConsoleW(output, out.data(), static_cast<DWORD>(out.size()), &written, nullptr))
             return;
     }
-    // Redirected frame captures use UTF-8 regardless of the console code page.
     static std::string utf8;
     const int length = WideCharToMultiByte(CP_UTF8, 0, out.data(), static_cast<int>(out.size()),
                                            nullptr, 0, nullptr, nullptr);
@@ -173,9 +158,6 @@ static void flushFB(HANDLE output, bool console) {
     DWORD written = 0;
     WriteFile(output, utf8.data(), static_cast<DWORD>(utf8.size()), &written, nullptr);
 }
-// =====================================================================
-//  4. 实体与载入
-// =====================================================================
 struct Gem { int x, y; bool taken; int region = 0, index = 0; };
 struct EnemySpawn { char kind; int x, y; bool reinforced = false; };
 
@@ -217,7 +199,6 @@ static bool loadLevel(const LevelData* editedLevel) {
         gGemLeft = gGemCount;
         return true;
     }
-    // ---- 拷贝 + 行宽校验 ----
     for (int y = 0; y < MAP_H; ++y) {
         int len = (int)strlen(MAP[y]);
         if (len != MAP_W) {
@@ -226,9 +207,8 @@ static bool loadLevel(const LevelData* editedLevel) {
             return false;
         }
         strncpy_s(gMap[y], MAP[y], MAP_W);
-        gMap[y][MAP_W] = '\0';             // strncpy 不保证补 '\0'
+        gMap[y][MAP_W] = '\0';
     }
-    // ---- 抽出实体：格子里变回 '.' ----
     int spawns = 0;
     for (int y = 0; y < MAP_H; ++y) {
         for (int x = 0; x < MAP_W; ++x) {
@@ -277,7 +257,6 @@ static bool loadLevel(const LevelData* editedLevel) {
     return true;
 }
 
-// B integration demo: reuses the existing map, framebuffer and debug API.
 namespace {
 struct ConsoleSession {
     HANDLE output = GetStdHandle(STD_OUTPUT_HANDLE);
@@ -325,7 +304,6 @@ public:
         if (!enabled) return;
         input = GetStdHandle(STD_INPUT_HANDLE);
         if (!GetConsoleMode(input, &oldMode)) {
-            // A debugger or a launcher may redirect stdin while a console is still attached.
             input = CreateFileW(L"CONIN$", GENERIC_READ | GENERIC_WRITE,
                                 FILE_SHARE_READ | FILE_SHARE_WRITE, nullptr,
                                 OPEN_EXISTING, 0, nullptr);
@@ -334,7 +312,6 @@ public:
             if (!GetConsoleMode(input, &oldMode)) return;
         }
         available = true;
-        // Quick Edit can pause a classic console while its text is being selected.
         changedMode = SetConsoleMode(input, (oldMode | ENABLE_EXTENDED_FLAGS | ENABLE_WINDOW_INPUT) &
             ~(ENABLE_QUICK_EDIT_MODE | ENABLE_VIRTUAL_TERMINAL_INPUT)) != 0;
     }
@@ -534,7 +511,6 @@ struct SpriteBounds {
     int left, top, width, height;
 };
 SpriteBounds BoundsFor(const Viewport& view, const Body& body) {
-    // The same world dimensions drive every sprite at both zoom levels.
     const int width = std::max(1, static_cast<int>(std::ceil(body.w * view.tileWidth)));
     const int height = std::max(1, static_cast<int>(std::round(body.h * view.tileHeight)));
     const float center = (body.x + body.w / 2) * view.tileWidth;
@@ -1054,7 +1030,6 @@ int RunMicroLight(int argc, char** argv, const std::string& levelPath) {
         player.maxHp = world ? world->maxHp : PLAYER_HP;
         player.abilities = world ? world->abilities : AllAbilities;
         player.upgrades = world ? world->upgrades : 0;
-        // Map markers specify foot tile; a 1.8-tile player must start higher.
         player.Reset(static_cast<float>(gSpawnX), gSpawnY + 1.0f - PLAYER_H);
         player.gems = gDebug.giveN + (world ? world->shardCount : 0);
         player.DebugGod(gDebug.god);
@@ -1095,7 +1070,6 @@ int RunMicroLight(int argc, char** argv, const std::string& levelPath) {
     };
     restart(true);
     if (world && !headless) story = Campaign::Chapter(world->region);
-    // --frames deliberately runs without rendering or wall-clock delays.
     std::unique_ptr<ConsoleSession> console;
     if (!headless) console = std::make_unique<ConsoleSession>();
     ConsoleKeyboard keyboard(!headless);
@@ -1336,8 +1310,6 @@ int RunMicroLight(int argc, char** argv, const std::string& levelPath) {
         if (!story.title || cameraChanged) cameraX += (targetX - cameraX) * blend;
         const float head = followed.y * sy;
         const float feet = (followed.y + followed.h) * sy;
-        // Keep a jump inside the current shot. Pan only when the character
-        // reaches an upper or lower safe margin, including on tall platforms.
         constexpr float margin = 2.0f;
         if (cameraChanged) cameraY = feet - visibleHeight * 0.75f;
         cameraY = std::clamp(cameraY, feet - (visibleHeight - margin), head - margin);
@@ -1428,13 +1400,13 @@ int RunMicroLight(int argc, char** argv, const std::string& levelPath) {
         for (int x = 0; x < columns; ++x) put(x, 0, L' ', C_HEADER);
         wchar_t title[64];
         if (world) {
-            std::swprintf(title,std::size(title),L"微光  %02d/%02d  %ls",
+            std::swprintf(title,std::size(title),L"终端骑士  %02d/%02d  %ls",
                           world->region+1,Campaign::Rooms,world->Here().name);
             drawText(0,title,C_HEADER,2);
             if (shownBoss && shownBoss->Alive()) DrawBossBar(*shownBoss);
             else drawText(0,L"F4 调试    Z 远景",C_HEADER,columns-20);
         } else {
-            drawText(0,L"微光  练习关",C_HEADER,2);
+            drawText(0,L"终端骑士  练习关",C_HEADER,2);
             drawText(0,L"绿色出口 >>",C_HEADER,columns-14);
         }
         DebugFpsFrame(fps);

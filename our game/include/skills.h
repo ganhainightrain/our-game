@@ -1,3 +1,4 @@
+// 由蒋铭臻完成。
 #pragma once
 #include "combat.h"
 

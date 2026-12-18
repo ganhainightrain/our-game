@@ -1,3 +1,4 @@
+// 由蒋铭臻在ai辅助下完成。
 #pragma once
 constexpr float STEP = 1.0f / 60.0f;
 constexpr float MAX_VX = 12, ACC_X = 112, AIR_CTRL = 0.82f, FRICTION = 106;

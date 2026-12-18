@@ -1,3 +1,4 @@
+// 由郭嘉通完成。
 #include "campaign.h"
 #include "combat.h"
 #include <cmath>
@@ -22,7 +23,6 @@ void Fill(Rows& rows, int x0, int y0, int x1, int y1, char tile) {
 void Ledge(Room& r, int y, int left, int right) { Fill(r.rows,left,y,right,y,'='); }
 void Shelf(Room& r, int y, int left, int right) { Fill(r.rows,left,y,right,15,'#'); }
 
-// A fan throat, shutter or rubble pile spans only the open space beneath a ceiling.
 void Throat(Room& r, int left, int right, int roof, int obstacle, char tile, int width = 1) {
     Fill(r.rows,left,1,right,roof,'#');
     Fill(r.rows,obstacle,roof+1,obstacle+width-1,15,tile);
@@ -101,7 +101,6 @@ const std::array<Room, Rooms>& Atlas() {
                            {'f',{54,8},true},{'g',{44,10},true},{'c',{46,15},true},{'f',{42,7},true},
                            {'g',{36,15},true},{'b',{25,15},true},{'s',{23,12},true},
                            {'f',{17,10},true},{'g',{8,15},true},
-                           // Negative local x positions place enemies in the connected return gallery.
                            {'b',{-13,15},true},{'s',{-24,11},true},{'c',{-74,15},true}};
         furnace.shards = {{89,12},{72,13},{46,10},{22,12}};
 
@@ -179,18 +178,15 @@ const WorldRows& Terrain() {
             for (int y = 0; y < Height; ++y)
                 rows[room.origin.y+y].replace(room.origin.x,room.width,room.rows[y]);
 
-        // Same-level service corridors.
         Fill(rows,71,29,76,37,'.');
         Fill(rows,149,29,154,37,'.');
         Fill(rows,266,9,271,15,'.');
 
-        // The missing first flight at the pump requires the air jump to reach y=34.
         Shaft(rows,204,216,14,33,30);
         Fill(rows,214,14,220,14,'=');
         Shaft(rows,326,338,13,55,52);
         Fill(rows,331,56,338,56,'=');
 
-        // Return from the furnace through the old heat exchanger to the hub grating.
         Fill(rows,119,51,236,59,'.');
         Shaft(rows,ReturnLeft,ReturnRight,35,59,57);
         Fill(rows,ReturnLeft,ReturnHatch,ReturnRight,ReturnHatch,'X');
@@ -200,11 +196,9 @@ const WorldRows& Terrain() {
         Fill(rows,193,58,202,59,'#');
         Fill(rows,207,56,218,56,'=');
 
-        // A cable shaft from the archive lands on the sheltered edge of the arena.
         Shaft(rows,14,25,35,54,53);
         Fill(rows,18,57,24,57,'=');
 
-        // Optional branches use the same shafts and galleries as the main route.
         Shaft(rows,180,190,14,33,32);
         Fill(rows,329,13,333,13,'=');
         Fill(rows,345,9,351,15,'.');
