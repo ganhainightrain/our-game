@@ -1,4 +1,4 @@
-ï»¿// ç”±ç‹æ¢“ç§‹å®Œæˆã€‚
+// ÓÉÍõè÷ÇïÍê³É¡£
 #include "level.h"
 
 #include <fstream>
@@ -7,20 +7,22 @@
 
 using namespace std;
 
+//LevelError£º
 string LevelError::Where() const
 {
-    if (line <= 0) return "æ•´ä¸ªæ–‡ä»¶";
+    if (line <= 0) return "Õû¸öÎÄ¼ş";
     ostringstream os;
-    os << "ç¬¬ " << line << " è¡Œ";
-    if (col > 0) os << "ç¬¬ " << col << " åˆ—";
+    os << "µÚ " << line << " ĞĞ";
+    if (col > 0) os << "µÚ " << col << " ÁĞ";
     return os.str();
 }
 
 string LevelError::ToString() const
 {
-    return Where() + ": " + (fatal ? "é”™è¯¯: " : "è­¦å‘Š: ") + msg;
+    return Where() + ": " + (fatal ? "´íÎó: " : "¾¯¸æ: ") + msg;
 }
 
+//LevelChecker£º
 bool LevelChecker::IsTile(char c)
 {
     return c == '#' || c == '=' || c == '.'
@@ -30,69 +32,77 @@ bool LevelChecker::IsTile(char c)
 
 string LevelChecker::Legend()
 {
-    return "# å¢™   = å•å‘å¹³å°   . ç©ºæ°”   o å®çŸ³   g å·¡é€»æ€ª   f é£è¡Œæ€ª   @ å‡ºç”Ÿç‚¹   E å‡ºå£";
+    return "# Ç½   = µ¥ÏòÆ½Ì¨   . ¿ÕÆø   o ±¦Ê¯   g Ñ²Âß¹Ö   f ·ÉĞĞ¹Ö   @ ³öÉúµã   E ³ö¿Ú";
 }
 
 void LevelChecker::Check(const vector<string>& lines, vector<LevelError>& out) const
 {
+    //Ğ¡¹¤¾ß£¬ÀÁµÃÒ»¸öÒ»¸öÇÃ
     auto err  = [&](int line, int col, const string& msg) { out.push_back({ line, col, true,  msg }); };
     auto warn = [&](int line, int col, const string& msg) { out.push_back({ line, col, false, msg }); };
-
+    //1.ĞĞÊıÊÇ·ñÕıÈ·
     if ((int)lines.size() != h_)
     {
-        err(0, 0, "æ€»è¡Œæ•°ä¸å¯¹ï¼šåº”è¯¥æœ‰ " + to_string(h_) + " è¡Œï¼Œå®é™…æ˜¯ "
-                  + to_string(lines.size()) + " è¡Œ");
+        err(0, 0, "×ÜĞĞÊı²»¶Ô£ºÓ¦¸ÃÓĞ " + to_string(h_) + " ĞĞ£¬Êµ¼ÊÊÇ "
+                  + to_string(lines.size()) + " ĞĞ");
     }
 
     int spawns = 0, exits = 0, gems = 0, enemies = 0;
 
     for (int y = 0; y < (int)lines.size(); ++y)
     {
-        const string& s = lines[y];
+        const string& s = lines[y];//s±íÊ¾µÚy+1ĞĞ
 
+        //2.Ã¿Ò»ĞĞµÄÁĞÊıÊÇ·ñÕıÈ·
         if ((int)s.size() != w_)
         {
-            err(y + 1, 0, "è¿™ä¸€è¡Œæœ‰ " + to_string(s.size())
-                          + " ä¸ªå­—ç¬¦ï¼Œåº”è¯¥æ˜¯ " + to_string(w_) + " ä¸ª");
+            err(y + 1, 0, "ÕâÒ»ĞĞÓĞ " + to_string(s.size())
+                          + " ¸ö×Ö·û£¬Ó¦¸ÃÊÇ " + to_string(w_) + " ¸ö");
         }
-
+        //Ò»ĞĞÖğ¸ö×Ö·û¼ì²é
         for (int x = 0; x < (int)s.size(); ++x)
         {
-            char c = s[x];
+            char c = s[x];//µÚx+1¸ö×Ö·û
+
+            //3¡£×Ö·ûÊÇ·ñºÏ·¨
             if (!IsTile(c))
             {
-                if (c == ' ')       err(y + 1, x + 1, "è¿™é‡Œæ˜¯è‹±æ–‡ç©ºæ ¼ ' 'ï¼Œåº”è¯¥æ˜¯ '.'");
-                else if (c == '\t') err(y + 1, x + 1, "è¿™é‡Œæ˜¯ Tabï¼Œä¸æ˜¯åˆæ³•å›¾å½¢");
-                else                err(y + 1, x + 1, string("ä¸è®¤è¯†çš„å­—ç¬¦ '") + c + "'");
+                if (c == ' ')       err(y + 1, x + 1, "ÕâÀïÊÇÓ¢ÎÄ¿Õ¸ñ ' '£¬Ó¦¸ÃÊÇ '.'");
+                else if (c == '\t') err(y + 1, x + 1, "ÕâÀïÊÇ Tab£¬²»ÊÇºÏ·¨Í¼ĞÎ");
+                else                err(y + 1, x + 1, string("²»ÈÏÊ¶µÄ×Ö·û '") + c + "'");
                 continue;
             }
+            //Í³¼Æ³öÉíµã£¬µĞÈË£¬±¦Ê¯£¬³ö¿Ú¸öÊı
             if (c == '@') ++spawns;
             else if (c == 'E') ++exits;
             else if (c == 'o') ++gems;
             else if (c == 'g' || c == 'f') ++enemies;
         }
 
+        //4.×îÉÏÃæ×îÏÂÃæ±ØĞëÊÇÇ½
         if (y == 0 || y + 1 == (int)lines.size())
         {
             for (int x = 0; x < (int)s.size(); ++x)
                 if (s[x] != '#')
                 {
-                    err(y + 1, x + 1, "æœ€ä¸Šé¢/æœ€ä¸‹é¢ä¸€è¡Œå¿…é¡»å…¨æ˜¯ '#'ï¼ˆå¢™ç ´äº†ï¼Œç©å®¶ä¼šæ‰å‡ºåœ°å›¾ï¼‰");
+                    err(y + 1, x + 1, "×îÉÏÃæ/×îÏÂÃæÒ»ĞĞ±ØĞëÈ«ÊÇ '#'£¨Ç½ÆÆÁË£¬Íæ¼Ò»áµô³öµØÍ¼£©");
                     break;
                 }
         }
+        //5.Ã¿Ò»ĞĞ×î×óÓÒ±ßÊÇÇ½
         else if (!s.empty())
         {
-            if (s.front() != '#') err(y + 1, 1, "æ¯è¡Œç¬¬ä¸€æ ¼å¿…é¡»æ˜¯ '#'ï¼ˆå·¦è¾¹ç•Œå¢™ï¼‰");
-            if (s.back()  != '#') err(y + 1, (int)s.size(), "æ¯è¡Œæœ€åä¸€æ ¼å¿…é¡»æ˜¯ '#'ï¼ˆå³è¾¹ç•Œå¢™ï¼‰");
+            if (s.front() != '#') err(y + 1, 1, "Ã¿ĞĞµÚÒ»¸ñ±ØĞëÊÇ '#'£¨×ó±ß½çÇ½£©");
+            if (s.back()  != '#') err(y + 1, (int)s.size(), "Ã¿ĞĞ×îºóÒ»¸ñ±ØĞëÊÇ '#'£¨ÓÒ±ß½çÇ½£©");
         }
-    }
+    }//Í³¼ÆÍê³É
 
-    if (spawns == 0)      err(0, 0, "æ‰¾ä¸åˆ°å‡ºç”Ÿç‚¹ '@'");
-    else if (spawns > 1)  err(0, 0, "å‡ºç”Ÿç‚¹ '@' æœ‰ " + to_string(spawns) + " ä¸ªï¼Œåªèƒ½æœ‰ 1 ä¸ª");
-
-    if (exits == 0) warn(0, 0, "æ²¡æœ‰å‡ºå£ 'E'ï¼Œè¿™ä¸€å…³æ°¸è¿œé€šä¸äº†å…³");
-
+    //6.ÓĞÇÒ½öÓĞÒ»¸ö³öÉíµã
+    if (spawns == 0)      err(0, 0, "ÕÒ²»µ½³öÉúµã '@'");
+    else if (spawns > 1)  err(0, 0, "³öÉúµã '@' ÓĞ " + to_string(spawns) + " ¸ö£¬Ö»ÄÜÓĞ 1 ¸ö");
+    //7.ÖÁÉÙÒ»¸ö³ö¿Ú
+    if (exits == 0) warn(0, 0, "Ã»ÓĞ³ö¿Ú 'E'£¬ÕâÒ»¹ØÓÀÔ¶Í¨²»ÁË¹Ø");
+    //8.³öÉíµã²»ÄÜÔÚÇ½ÀïÃæ£¬Ò²²»ÄÜ¸¡¿Õ
     for (int y = 0; y < (int)lines.size(); ++y)
     {
         for (int x = 0; x < (int)lines[y].size(); ++x)
@@ -101,23 +111,23 @@ void LevelChecker::Check(const vector<string>& lines, vector<LevelError>& out) c
 
             if (y + 1 >= (int)lines.size())
             {
-                err(y + 1, x + 1, "å‡ºç”Ÿç‚¹åœ¨æœ€åº•ä¸‹ä¸€è¡Œï¼Œè„šä¸‹æ²¡æœ‰åœ°æ¿");
+                err(y + 1, x + 1, "³öÉúµãÔÚ×îµ×ÏÂÒ»ĞĞ£¬½ÅÏÂÃ»ÓĞµØ°å");
             }
             else
             {
                 char below = (x < (int)lines[y + 1].size()) ? lines[y + 1][x] : '#';
                 if (below != '#' && below != '=')
-                    warn(y + 1, x + 1, string("å‡ºç”Ÿç‚¹è„šä¸‹æ˜¯ '") + below + "'ï¼Œå¼€å±€ä¼šç›´æ¥æ‰ä¸‹å»");
+                    warn(y + 1, x + 1, string("³öÉúµã½ÅÏÂÊÇ '") + below + "'£¬¿ª¾Ö»áÖ±½ÓµôÏÂÈ¥");
             }
         }
     }
-
+    //9.±¦Ê¯Êı£¬µĞÈËºÏ¹æ
     if (gems > LEVEL_MAX_GEMS)
-        warn(0, 0, "å®çŸ³æœ‰ " + to_string(gems) + " é¢—ï¼Œè¶…è¿‡ä¸Šé™ "
-                   + to_string(LEVEL_MAX_GEMS) + "ï¼Œå¤šå‡ºæ¥çš„ä¼šè¢«ä¸¢å¼ƒ");
+        warn(0, 0, "±¦Ê¯ÓĞ " + to_string(gems) + " ¿Å£¬³¬¹ıÉÏÏŞ "
+                   + to_string(LEVEL_MAX_GEMS) + "£¬¶à³öÀ´µÄ»á±»¶ªÆú");
     if (enemies > LEVEL_MAX_ENEMIES)
-        warn(0, 0, "æ•Œäººæœ‰ " + to_string(enemies) + " ä¸ªï¼Œè¶…è¿‡ä¸Šé™ "
-                   + to_string(LEVEL_MAX_ENEMIES) + "ï¼Œå¤šå‡ºæ¥çš„ä¼šè¢«ä¸¢å¼ƒ");
+        warn(0, 0, "µĞÈËÓĞ " + to_string(enemies) + " ¸ö£¬³¬¹ıÉÏÏŞ "
+                   + to_string(LEVEL_MAX_ENEMIES) + "£¬¶à³öÀ´µÄ»á±»¶ªÆú");
 }
 
 char LevelData::at(int x, int y) const
@@ -159,13 +169,13 @@ bool LevelLoader::Load(const string& path, LevelData& out,
     ifstream f(path, ios::binary);
     if (!f)
     {
-        errs.push_back({ 0, 0, true, "æ‰“ä¸å¼€æ–‡ä»¶ï¼š" + path + "ï¼ˆæ£€æŸ¥å·¥ä½œç›®å½•ï¼Œè§ main é‡Œçš„è¯´æ˜ï¼‰" });
+        errs.push_back({ 0, 0, true, "´ò²»¿ªÎÄ¼ş£º" + path + "£¨¼ì²é¹¤×÷Ä¿Â¼£¬¼û main ÀïµÄËµÃ÷£©" });
         return false;
     }
     string text((istreambuf_iterator<char>(f)), istreambuf_iterator<char>());
     if (text.empty())
     {
-        errs.push_back({ 0, 0, true, "æ–‡ä»¶æ˜¯ç©ºçš„ï¼š" + path });
+        errs.push_back({ 0, 0, true, "ÎÄ¼şÊÇ¿ÕµÄ£º" + path });
         return false;
     }
 
@@ -216,7 +226,7 @@ bool LevelLoader::Save(const LevelData& lv, const string& path, string& err)
 {
     if (!lv.Usable())
     {
-        err = "å…³å¡æ•°æ®ä¸å®Œæ•´ï¼Œä¸èƒ½ä¿å­˜ï¼ˆw/h/rows å¯¹ä¸ä¸Šï¼‰";
+        err = "¹Ø¿¨Êı¾İ²»ÍêÕû£¬²»ÄÜ±£´æ£¨w/h/rows ¶Ô²»ÉÏ£©";
         return false;
     }
 
@@ -235,14 +245,14 @@ bool LevelLoader::Save(const LevelData& lv, const string& path, string& err)
     ofstream f(path, ios::binary);
     if (!f)
     {
-        err = "å†™ä¸äº†æ–‡ä»¶ï¼š" + path;
+        err = "Ğ´²»ÁËÎÄ¼ş£º" + path;
         return false;
     }
     for (size_t i = 0; i < rows.size(); ++i) f << rows[i] << "\n";
 
     if (!f)
     {
-        err = "å†™åˆ°ä¸€åŠå¤±è´¥äº†ï¼š" + path;
+        err = "Ğ´µ½Ò»°ëÊ§°ÜÁË£º" + path;
         return false;
     }
     return true;
@@ -250,7 +260,7 @@ bool LevelLoader::Save(const LevelData& lv, const string& path, string& err)
 
 string FormatErrors(const vector<LevelError>& errs)
 {
-    if (errs.empty()) return "ï¼ˆæ²¡æœ‰ä»»ä½•é—®é¢˜ï¼Œå¯ä»¥å¼€è·‘ï¼‰\n";
+    if (errs.empty()) return "£¨Ã»ÓĞÈÎºÎÎÊÌâ£¬¿ÉÒÔ¿ªÅÜ£©\n";
 
     ostringstream os;
     int nFatal = 0, nWarn = 0;
@@ -259,7 +269,7 @@ string FormatErrors(const vector<LevelError>& errs)
         os << "  " << errs[i].ToString() << "\n";
         if (errs[i].fatal) ++nFatal; else ++nWarn;
     }
-    os << "  â€”â€” é”™è¯¯ " << nFatal << " æ¡ï¼Œè­¦å‘Š " << nWarn << " æ¡\n";
+    os << "  ¡ª¡ª ´íÎó " << nFatal << " Ìõ£¬¾¯¸æ " << nWarn << " Ìõ\n";
     return os.str();
 }
 

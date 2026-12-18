@@ -1,4 +1,4 @@
-ï»¿// ç”±ç‹æ¢“ç§‹å®Œæˆã€‚
+// ÓÉÍõè÷ÇïÍê³É¡£
 #ifndef LEVEL_DATA_H
 #define LEVEL_DATA_H
 
@@ -10,19 +10,21 @@ const int LEVEL_H = 18;
 const int LEVEL_MAX_GEMS = 32;
 const int LEVEL_MAX_ENEMIES = 16;
 
+//ÓÃÓÚÊä³ö´íÎóĞÅÏ¢
 struct LevelError {
-    int  line = 0;
-    int  col = 0;
-    bool fatal = true;
+    int  line = 0;     //ĞĞ£¬0±íÊ¾Õû¸öÎÄ¼ş
+    int  col = 0;      //ÁĞ£¨Èç¹ûÓĞ
+    bool fatal = true; //¾¯¸æor´íÎó
     std::string msg;
 
     std::string Where() const;
     std::string ToString() const;
 };
 
-struct LevelGem { int x = 0, y = 0; };
-struct LevelEnemy { char kind = 'g'; int x = 0, y = 0; };
+struct LevelGem { int x = 0, y = 0; };//±¦Ê¯Î»ÖÃ
+struct LevelEnemy { char kind = 'g'; int x = 0, y = 0; };//¹ÖÎïÖÖÀà£¬Î»ÖÃ
 
+//µØÍ¼Àà£¨°üº¬ĞĞÁĞÊı£¬±¦Ê¯Î»ÖÃ£¬µĞÈËÎ»ÖÃ£¬³öÉíµã£¨spawnxy£©£¬³ö¿Ú£©
 struct LevelData {
     int w = 0, h = 0;
     std::vector<std::string> rows;
@@ -37,15 +39,17 @@ struct LevelData {
     bool Usable() const { return w > 0 && h > 0 && (int)rows.size() == h; }
 };
 
+//µØÍ¼¼ì²âÀà
 class LevelChecker {
 public:
     LevelChecker(int w, int h) : w_(w), h_(h) {}
 
+    //¼ì²âµØÍ¼ĞÅÏ¢ÊÇ·ñºÏ¹æ£¬´íÎó»òÕß¾¯¸æĞ´Èëout
     void Check(const std::vector<std::string>& lines,
                std::vector<LevelError>& out) const;
 
-    static bool IsTile(char c);
-    static std::string Legend();
+    static bool IsTile(char c);//¼ì²â×Ö·ûÊÇ·ñºÏ·¨
+    static std::string Legend();//Õ¹Ê¾È«²¿ºÏ·¨×Ö·û
 
 private:
     int w_, h_;
