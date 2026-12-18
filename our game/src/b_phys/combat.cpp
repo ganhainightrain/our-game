@@ -10,6 +10,10 @@ int Damage(int attack, int defense) {
 bool Overlap(const Body& a, const Body& b) {
     return AabbOverlap(a.x, a.y, a.w, a.h, b.x, b.y, b.w, b.h);
 }
+
+
+//以下网格算法在ai辅助下完成
+//帮助避免隔墙攻击
 bool LineClear(const TileMapView& m, float x0, float y0, float x1, float y1) {
     int x = static_cast<int>(std::floor(x0)), y = static_cast<int>(std::floor(y0));
     const int endX = static_cast<int>(std::floor(x1)), endY = static_cast<int>(std::floor(y1));

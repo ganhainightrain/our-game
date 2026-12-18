@@ -76,26 +76,30 @@ int CheckLevel(const std::string& path) {
     return 0;
 }
 
+int PlayPreview(const LevelData& level) {
+    char name[] = "micro_light";
+    char* args[] = {name, nullptr};
+    return RunMicroLight(1, args, {}, &level);
+}
+
 int Menu(char* exe, const std::string& level) {
     std::string choice;
     for (;;) {
-        std::cout << "\n微光\n"
+        std::cout << "\n终端骑士\n"
                      "1  开始游戏\n"
                      "2  编辑关卡\n"
                      "3  校验关卡\n"
-                     "4  调试控制台\n"
-                     "5  经典模式\n"
-                     "6  游玩编辑关卡\n"
+                     "4  经典模式\n"
+                     "5  游玩编辑关卡\n"
                      "0  退出\n"
                      "选择: " << std::flush;
         if (!std::getline(std::cin, choice) || choice == "0") return 0;
         char* args[] = {exe, nullptr};
         if (choice == "1") RunMicroLight(1, args);
-        else if (choice == "2") LevelEditor().Run(level);
+        else if (choice == "2") LevelEditor().Run(level, PlayPreview);
         else if (choice == "3") CheckLevel(level);
-        else if (choice == "4") DebugConsole().RunLoop();
-        else if (choice == "5") RunClassicGame(level);
-        else if (choice == "6") RunMicroLight(1, args, level);
+        else if (choice == "4") RunClassicGame({});
+        else if (choice == "5") RunMicroLight(1, args, level);
         else std::cout << "无效选项\n";
     }
 }
@@ -110,9 +114,9 @@ int main(int argc, char** argv) {
         if (mode == "--debug") { DebugConsole().RunLoop(); return 0; }
         if (mode == "--editor" || mode == "--check" || mode == "--classic") {
             const std::string path = argc > 2 ? argv[2] : DefaultLevel();
-            if (mode == "--editor") return LevelEditor().Run(path);
+            if (mode == "--editor") return LevelEditor().Run(path, PlayPreview);
             if (mode == "--check") return CheckLevel(path);
-            return RunClassicGame(path);
+            return RunClassicGame(argc > 2 ? path : std::string{});
         }
     }
 

@@ -1,4 +1,4 @@
-﻿// 由李松原完成。
+﻿// 由李松原在ai辅助下完成。
 #define NOMINMAX
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
@@ -18,6 +18,7 @@
 #include "skills.h"
 #include "game_debug.h"
 #include "debug.h"
+#include "game_console.h"
 #include "level.h"
 #include "micro_light.h"
 #include "campaign.h"
@@ -183,6 +184,7 @@ static void loadWorld(const Campaign::World& world) {
             gEnemies[gEnemyCount++] = {spawn.kind, at.x, at.y, spawn.reinforced};
         }
     }
+    gGemLeft = gGemCount - world.shardCount;
     gSpawnX = world.checkpoint.x; gSpawnY = world.checkpoint.y;
 }
 static bool loadLevel(const LevelData* editedLevel) {
@@ -191,14 +193,22 @@ static bool loadLevel(const LevelData* editedLevel) {
     gMapWidth = editedLevel ? editedLevel->w : MAP_W;
     if (editedLevel) {
         static_assert(LEVEL_W <= MAP_W && LEVEL_H == MAP_H);
+        if (!editedLevel->Usable() || editedLevel->w != LEVEL_W || editedLevel->h != LEVEL_H) return false;
+        for (const auto& row : editedLevel->rows)
+            if (row.size() != LEVEL_W) return false;
         static_assert(LEVEL_MAX_GEMS <= std::size(gGems) && LEVEL_MAX_ENEMIES <= MAX_ENEMIES);
         for (int y = 0; y < MAP_H; ++y)
             std::copy_n(editedLevel->rows[y].c_str(), editedLevel->w + 1, gMap[y]);
         gSpawnX = editedLevel->spawnX;
         gSpawnY = editedLevel->spawnY;
-        for (const auto& gem : editedLevel->gems) gGems[gGemCount++] = {gem.x, gem.y, false};
-        for (const auto& enemy : editedLevel->enemies)
+        for (const auto& gem : editedLevel->gems) {
+            if (gGemCount >= LEVEL_MAX_GEMS) break;
+            gGems[gGemCount++] = {gem.x, gem.y, false};
+        }
+        for (const auto& enemy : editedLevel->enemies) {
+            if (gEnemyCount >= LEVEL_MAX_ENEMIES) break;
             gEnemies[gEnemyCount++] = {enemy.kind, enemy.x, enemy.y};
+        }
         gGemLeft = gGemCount;
         return true;
     }
@@ -272,7 +282,7 @@ struct ConsoleSession {
         std::cout << "\x1b[2J\x1b[H\x1b[?25l\x1b[?7l" << std::flush;
     }
     ~ConsoleSession() {
-        std::cout << "\x1b[0m\x1b[?7h\x1b[?25h" << std::flush;
+        std::cout << "\x1b[0m\x1b[2J\x1b[H\x1b[?7h\x1b[?25h" << std::flush;
         if (valid) SetConsoleMode(output, oldMode);
     }
     bool Fit(bool overview, bool& cameraChanged) {
@@ -301,68 +311,6 @@ struct ConsoleSession {
         return true;
     }
 };
-class ConsoleKeyboard {
-public:
-    explicit ConsoleKeyboard(bool enabled) {
-        if (!enabled) return;
-        input = GetStdHandle(STD_INPUT_HANDLE);
-        if (!GetConsoleMode(input, &oldMode)) {
-            input = CreateFileW(L"CONIN$", GENERIC_READ | GENERIC_WRITE,
-                                FILE_SHARE_READ | FILE_SHARE_WRITE, nullptr,
-                                OPEN_EXISTING, 0, nullptr);
-            if (input == INVALID_HANDLE_VALUE) return;
-            ownsHandle = true;
-            if (!GetConsoleMode(input, &oldMode)) return;
-        }
-        available = true;
-        changedMode = SetConsoleMode(input, (oldMode | ENABLE_EXTENDED_FLAGS | ENABLE_WINDOW_INPUT) &
-            ~(ENABLE_QUICK_EDIT_MODE | ENABLE_VIRTUAL_TERMINAL_INPUT)) != 0;
-    }
-    ~ConsoleKeyboard() {
-        if (changedMode) SetConsoleMode(input, oldMode);
-        if (ownsHandle) CloseHandle(input);
-    }
-    ConsoleKeyboard(const ConsoleKeyboard&) = delete;
-    ConsoleKeyboard& operator=(const ConsoleKeyboard&) = delete;
-
-    bool Available() const { return available; }
-    bool Held(int key) const { return held[key] && !suppressed[key]; }
-    bool Pressed(int key) const { return pressed[key]; }
-    bool AnyPressed() const { return std::ranges::any_of(pressed,[](bool down) { return down; }); }
-    void SuppressHeld() { suppressed = held; pressed.fill(false); }
-
-    void Poll() {
-        pressed.fill(false);
-        if (!available) return;
-        DWORD waiting = 0;
-        if (!GetNumberOfConsoleInputEvents(input, &waiting) || waiting == 0) return;
-        INPUT_RECORD events[64];
-        DWORD received = 0;
-        const DWORD capacity = static_cast<DWORD>(std::size(events));
-        if (!ReadConsoleInputW(input, events, std::min(waiting, capacity), &received)) return;
-        for (DWORD i = 0; i < received; ++i) {
-            const auto& event = events[i];
-            if (event.EventType == FOCUS_EVENT && !event.Event.FocusEvent.bSetFocus) {
-                held.fill(false);
-                pressed.fill(false);
-                suppressed.fill(false);
-            }
-            if (event.EventType != KEY_EVENT) continue;
-            const auto& key = event.Event.KeyEvent;
-            const auto code = key.wVirtualKeyCode;
-            if (code == 0 || code >= held.size()) continue;
-            if (!key.bKeyDown) suppressed[code] = false;
-            if (key.bKeyDown && !held[code] && !suppressed[code]) pressed[code] = true;
-            held[code] = key.bKeyDown != FALSE;
-        }
-    }
-private:
-    HANDLE input = INVALID_HANDLE_VALUE;
-    DWORD oldMode = 0;
-    bool available = false, ownsHandle = false, changedMode = false;
-    std::array<bool, 256> held{}, pressed{}, suppressed{};
-};
-
 struct Viewport {
     int tileWidth, tileHeight, left, top;
     int X(float x) const { return static_cast<int>(std::floor(x * tileWidth)) - left; }
@@ -741,7 +689,7 @@ void DrawHud(const Player& player, const PlayerSkills& skills, int remaining, bo
     else if (boss && boss->Alive()) drawText(hud + 3,boss->Tell(),boss->Vulnerable() ? C_EXIT : C_WARN,1);
     else drawText(hud + 3,world ? world->Objective() : L"A/D 移动  空格跳  J 攻击  W/S+L 瞄准  Q 退出",C_HUD,1);
     drawText(hud + 4, world ? L"A/D 移动  空格跳  E 互动  Tab 区域图  R 重试  Q 退出" :
-        L"F1 帧率  F2 判定框  F3 无敌  F4 调试", C_MUTED, 1);
+        L"F1 帧率  F2 判定框  F3 无敌  F5 GM", C_MUTED, 1);
     if (!world) drawText(hud + 4, overview ? L"Z 放大" : L"Z 远景", C_MUTED, 39);
     if (world && Has(player.abilities,Ability::Bolt) && !gDebug.god)
         drawText(hud + 4, L"W/S+L 瞄准", C_MUTED, columns - 13);
@@ -963,7 +911,7 @@ void DrawEnding(const Campaign::World& world) {
     drawText(top+9,L"R 开始新旅程     Q 退出",C_MUTED,left+3);
 }
 }
-int RunMicroLight(int argc, char** argv, const std::string& levelPath) {
+int RunMicroLight(int argc, char** argv, const std::string& levelPath, const LevelData* preview) {
     char error[160]{};
     const auto parsed = DebugParseArgs(argc, argv, gDebug, error, sizeof(error));
     const DebugSettings& saved = DebugConsole::Settings();
@@ -999,13 +947,14 @@ int RunMicroLight(int argc, char** argv, const std::string& levelPath) {
     }
     if (parsed == DebugParse::Error) { std::cerr << error << '\n'; return 2; }
     LevelData editedLevel;
-    const LevelData* selectedLevel = nullptr;
+    const LevelData* selectedLevel = preview;
     if (!levelPath.empty()) {
         std::vector<LevelError> errors;
         if (!LevelLoader(LEVEL_W, LEVEL_H).Load(levelPath, editedLevel, errors)) {
             std::cerr << "关卡加载失败: " << levelPath << '\n' << FormatErrors(errors);
             return 1;
         }
+        if (!errors.empty()) std::cerr << FormatErrors(errors);
         selectedLevel = &editedLevel;
     }
     const bool campaign = !selectedLevel && !gDebug.sandbox;
@@ -1105,7 +1054,7 @@ int RunMicroLight(int argc, char** argv, const std::string& levelPath) {
     std::unique_ptr<ConsoleSession> console;
     if (!headless) console = std::make_unique<ConsoleSession>();
     ConsoleKeyboard keyboard(!headless);
-    if (console && console->valid && !keyboard.Available()) {
+    if (console && !keyboard.Available()) {
         std::cerr << "Cannot read console keyboard input.\n";
         return 1;
     }
@@ -1116,10 +1065,76 @@ int RunMicroLight(int argc, char** argv, const std::string& levelPath) {
     double renderTime = 0;
     Input pending;
     FpsCounter fps;
+    int speed = 2;
+    auto openGm = [&] {
+        GmPanel gm;
+        gm.Toggle(L"无敌", gDebug.god);
+        gm.Speed(speed);
+        gm.Action(L"恢复生命", [&] {
+            if (!player.Alive()) restart();
+            player.hp = player.maxHp;
+            hitstop = hurtFlash = 0;
+        });
+        int region = world ? world->region : 0;
+        if (world) {
+            gm.Action(L"解锁全部技能", [&] {
+                world->abilities = player.abilities = AllAbilities;
+            });
+            gm.Choice(L"区域传送", [&] {
+                return std::to_wstring(region+1) + L"  " + Campaign::Atlas()[region].name;
+            }, [&](int dir) {
+                region = (region + dir + Campaign::Rooms) % Campaign::Rooms;
+            }, [&] {
+                world->Enter(region);
+                const auto destination = world->Here().ToWorld(world->Here().start);
+                player.Reset(static_cast<float>(destination.x), destination.y + 1.0f - PLAYER_H);
+                player.invuln = 1;
+                safeX = player.body.x;
+                safeY = player.body.y;
+                cameraChanged = true;
+                skills = {};
+                effects = {};
+                story = {};
+                showAtlas = false;
+                hitstop = hurtFlash = shake = noticeTime = 0;
+            });
+        }
+        gm.Action(L"收集本区全部碎片", [&] {
+            for (int i = 0; i < gGemCount; ++i) {
+                auto& gem = gGems[i];
+                if (gem.taken || (world && gem.region != world->region)) continue;
+                if (world) world->TakeShard(gem.region, gem.index);
+                gem.taken = true;
+                ++player.gems;
+                --gGemLeft;
+            }
+        });
+        gm.Toggle(L"显示碰撞框", gDebug.boxes);
+        gm.Toggle(L"显示帧率", gDebug.fps);
+        gm.Toggle(L"显示坐标与速度", gDebug.diagnostics);
+        gm.Action(world ? L"返回检查点" : L"重新开始", [&] {
+            restart();
+            hitstop = noticeTime = 0;
+            showAtlas = false;
+            story = {};
+        });
+        gm.Show(keyboard);
+        player.DebugGod(gDebug.god);
+        pending = {};
+        interact = false;
+        accumulator = 0;
+        renderTime = 1.0 / 30.0;
+        fps = {};
+        last = std::chrono::steady_clock::now();
+    };
     while (!headless || frames < gDebug.runFrames) {
         if (headless) accumulator += STEP;
         else {
             keyboard.Poll();
+            if (!won && keyboard.Pressed(VK_F5)) {
+                openGm();
+                continue;
+            }
             const auto now = std::chrono::steady_clock::now();
             if (world && !story.title && !showAtlas && !won && player.Alive())
                 world->playedTime += now-last;
@@ -1138,7 +1153,7 @@ int RunMicroLight(int argc, char** argv, const std::string& levelPath) {
                 pending = {};
             } else {
                 if (keyboard.Pressed('Q') || keyboard.Pressed(VK_ESCAPE)) break;
-                accumulator += std::min(0.25,elapsed) * gDebug.speedMul;
+                accumulator += std::min(0.25,elapsed) * gDebug.speedMul * speed / 2.0;
                 pending.left = keyboard.Held('A') || keyboard.Held(VK_LEFT);
                 pending.right = keyboard.Held('D') || keyboard.Held(VK_RIGHT);
                 pending.jumpHeld = keyboard.Held(VK_SPACE);
@@ -1440,10 +1455,10 @@ int RunMicroLight(int argc, char** argv, const std::string& levelPath) {
                           world->region+1,Campaign::Rooms,world->Here().name);
             drawText(0,title,C_HEADER,2);
             if (shownBoss && shownBoss->Alive()) DrawBossBar(*shownBoss);
-            else drawText(0,L"F4 调试    Z 远景",C_HEADER,columns-20);
+            else drawText(0,L"F5 GM    Z 远景",C_HEADER,columns-20);
         } else {
             drawText(0,L"终端骑士  练习关",C_HEADER,2);
-            drawText(0,L"绿色出口 >>",C_HEADER,columns-14);
+            drawText(0,L"F5 GM  出口 >",C_HEADER,columns-14);
         }
         DebugFpsFrame(fps);
         wchar_t prompt[90]{};

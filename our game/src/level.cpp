@@ -180,6 +180,7 @@ bool LevelLoader::Load(const string& path, LevelData& out,
     }
     //空文件报错
     string text((istreambuf_iterator<char>(f)), istreambuf_iterator<char>());
+    if (text.starts_with("\xEF\xBB\xBF")) text.erase(0, 3);
     if (text.empty())
     {
         errs.push_back({ 0, 0, true, "文件是空的：" + path });
@@ -205,12 +206,12 @@ bool LevelLoader::Load(const string& path, LevelData& out,
             char c = d.rows[y][x];
             if (c == 'o')
             {
-                d.gems.push_back({ x, y });
+                if (d.gems.size() < LEVEL_MAX_GEMS) d.gems.push_back({ x, y });
                 d.rows[y][x] = '.';
             }
             else if (c == 'g' || c == 'f')
             {
-                d.enemies.push_back({ c, x, y });
+                if (d.enemies.size() < LEVEL_MAX_ENEMIES) d.enemies.push_back({ c, x, y });
                 d.rows[y][x] = '.';
             }
             else if (c == '@')
@@ -249,6 +250,13 @@ bool LevelLoader::Save(const LevelData& lv, const string& path, string& err)
     put(lv.spawnX, lv.spawnY, '@');
     for (size_t i = 0; i < lv.gems.size(); ++i)    put(lv.gems[i].x, lv.gems[i].y, 'o');
     for (size_t i = 0; i < lv.enemies.size(); ++i) put(lv.enemies[i].x, lv.enemies[i].y, lv.enemies[i].kind);
+
+    vector<LevelError> errors;
+    LevelChecker(lv.w, lv.h).Check(rows, errors);
+    if (CountFatal(errors) > 0) {
+        err = FormatErrors(errors);
+        return false;
+    }
 
     ofstream f(path, ios::binary);
     if (!f)

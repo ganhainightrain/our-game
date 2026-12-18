@@ -25,7 +25,7 @@ exit /b %errorlevel%
 :tools_test
 if not exist "our game\tests\bin" mkdir "our game\tests\bin"
 pushd "our game"
-cl /nologo /std:c++20 /EHsc /W3 /utf-8 /Iinclude src\level.cpp src\replay.cpp src\editor.cpp tests\test_main.cpp /Fe:tests\bin\tests.exe /Fo:tests\bin\
+cl /nologo /std:c++20 /EHsc /W3 /utf-8 /Iinclude src\level.cpp src\replay.cpp src\editor.cpp src\map.cpp src\physics.cpp src\b_phys\player.cpp src\d_tools\game_debug.cpp tests\test_main.cpp /Fe:tests\bin\tests.exe /Fo:tests\bin\
 if errorlevel 1 (
     popd
     exit /b 1

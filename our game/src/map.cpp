@@ -7,6 +7,7 @@
 #pragma comment(lib, "user32.lib")
 
 #include "map.h"
+#include "game_console.h"
 
 #include "player.h"
 #include "tuning.h"
@@ -151,10 +152,10 @@ static void FlushFb()
             }
             out += gFb[y][x];
         }
-        out += "\x1b[0m\r\n";
+        out += y + 1 < ROWS ? "\x1b[0m\r\n" : "\x1b[0m";
     }
-    fwrite(out.data(), 1, out.size(), stdout);
-    fflush(stdout);
+    DWORD written = 0;
+    WriteFile(GetStdHandle(STD_OUTPUT_HANDLE), out.data(), static_cast<DWORD>(out.size()), &written, nullptr);
 }
 
 GameMap::GameMap()
@@ -295,10 +296,8 @@ bool GameMap::Load(const string& path, string& err)
         err = "没有指定地图文件";
     }
 
-    string err2;
-    if (LoadBuiltIn(err2)) return true;
-    err += "；内置地图也不可用：" + err2;
-    return false;
+    if (!path.empty()) return false;
+    return LoadBuiltIn(err);
 }
 
 bool GameMap::LoadBuiltIn(string& err)
@@ -433,238 +432,176 @@ static void DrawEntity(const Camera& cam, int tx, int ty, char ch, int color)
     Put(sx * 2 + 1, sy, ch, color);
 }
 
-static Input ReadInput(bool& quit, bool& restart)
-{
-    Input in{};
-
-    auto down = [](int vk) { return (GetAsyncKeyState(vk) & 0x8000) != 0; };
-
-    in.left       = down('A') || down(VK_LEFT);
-    in.right      = down('D') || down(VK_RIGHT);
-    in.jumpHeld   = down(VK_SPACE) || down('W') || down(VK_UP);
-
-    static bool lastSpace = false;
-    static bool lastShift = false;
-    in.jumpPressed = in.jumpHeld && !lastSpace;
-    in.dashPressed = down(VK_SHIFT) && !lastShift;
-    lastSpace = in.jumpHeld;
-    lastShift = down(VK_SHIFT);
-
-    if (down('Q')) quit = true;
-    if (down('R')) restart = true;
-    return in;
-}
-
-class ClassicInputMode
-{
-public:
-    ClassicInputMode() : handle_(GetStdHandle(STD_INPUT_HANDLE))
-    {
-        DWORD mode = 0;
-        if (GetConsoleMode(handle_, &mode))
-        {
-            savedMode_ = mode;
-            if (SetConsoleMode(handle_, mode & ~(ENABLE_LINE_INPUT | ENABLE_ECHO_INPUT)))
-                active_ = true;
-        }
-        FlushConsoleInputBuffer(handle_);
-    }
-
-    void DiscardPending() const { FlushConsoleInputBuffer(handle_); }
-
-    ~ClassicInputMode()
-    {
-        if (active_) SetConsoleMode(handle_, savedMode_);
-        FlushConsoleInputBuffer(handle_);
-    }
-
-private:
-    HANDLE handle_;
-    DWORD  savedMode_ = 0;
-    bool   active_ = false;
-};
-
-static void ScreenInit()
-{
-    HANDLE h = GetStdHandle(STD_OUTPUT_HANDLE);
+namespace {
+class ClassicScreen {
+    HANDLE output = GetStdHandle(STD_OUTPUT_HANDLE);
     DWORD mode = 0;
-    if (GetConsoleMode(h, &mode))
-        SetConsoleMode(h, mode | 0x0004                                       );
-
-    SetConsoleOutputCP(CP_UTF8);
-    SetConsoleTitleW(L"终端骑士");
-    system("cls");
-}
-
-static void HideCursor(bool hide)
-{
-    HANDLE h = GetStdHandle(STD_OUTPUT_HANDLE);
-    CONSOLE_CURSOR_INFO info;
-    if (GetConsoleCursorInfo(h, &info))
-    {
-        info.bVisible = hide ? FALSE : TRUE;
-        SetConsoleCursorInfo(h, &info);
+public:
+    bool valid = GetConsoleMode(output, &mode) != 0;
+    ClassicScreen() {
+        if (valid) {
+            SetConsoleMode(output, (mode | ENABLE_VIRTUAL_TERMINAL_PROCESSING) & ~ENABLE_WRAP_AT_EOL_OUTPUT);
+            printf("\x1b[2J\x1b[H\x1b[?25l");
+            fflush(stdout);
+        }
     }
-}
-
-static void DrawHud(const GameMap& map, int gems, int deaths, float seconds,
-                    const char* msg, bool win)
-{
-    char line[128];
-
-    snprintf(line, sizeof(line), " 终端骑士  宝石 %d/%d   用时 %.1fs   失误 %d",
-             gems, map.GemTotal(), seconds, deaths);
-    DrawText(VIEW_H, line, C_HUD);
-
-    DrawText(VIEW_H + 1,
-             " A/D 移动   SPACE 跳   SHIFT 冲刺   R 重来   Q 退出", C_NONE);
-
-    DrawText(VIEW_H + 2, msg, win ? C_EXIT : C_WARN);
-
-    if (map.GemLeft() == 0)
-        DrawText(VIEW_H + 3, " 宝石集齐了！去最右边的 E 出口", C_EXIT);
-    else
-        DrawText(VIEW_H + 3, " 先把 'o' 全部收集，出口才会打开", C_NONE);
-}
-
-static void Pause(int ms)
-{
-    Sleep(ms);
+    ~ClassicScreen() {
+        if (valid) {
+            printf("\x1b[0m\x1b[2J\x1b[H\x1b[?25h");
+            fflush(stdout);
+            SetConsoleMode(output, mode);
+        }
+    }
+    bool Fits() const {
+        CONSOLE_SCREEN_BUFFER_INFO info{};
+        return GetConsoleScreenBufferInfo(output, &info) &&
+               info.srWindow.Right - info.srWindow.Left + 1 >= COLS &&
+               info.srWindow.Bottom - info.srWindow.Top + 1 >= ROWS;
+    }
+};
 }
 
 int RunClassicGame(const std::string& levelPath)
 {
-    ClassicInputMode inputMode;
-    ScreenInit();
-    HideCursor(true);
-
     string err;
     GameMap map;
-    if (!map.Load(levelPath, err))
-    {
-        HideCursor(false);
-        printf("\n[错误] 地图载入失败：\n%s\n", err.c_str());
-        printf("按任意键返回菜单...\n");
+    auto load = [&] {
+        return levelPath.empty() ? map.LoadBuiltIn(err) : map.Load(levelPath, err);
+    };
+    if (!load() || !map.ExitCount()) {
+        printf("经典关卡需要有效地图和出口 E。%s\n", err.c_str());
         return 1;
     }
+    ConsoleKeyboard keys(true);
+    ClassicScreen screen;
+    if (!keys.Available() || !screen.valid) return 1;
 
     Player player;
-    player.body.x = (float)map.SpawnX();
-    player.body.y = (float)map.SpawnY() - (PLAYER_H - 1.0f);
-
-    int   deaths  = 0;
-    float seconds = 0.0f;
-    int   gems    = 0;
-    char  msg[128] = "收集全部宝石，然后走到 E";
-
+    Input pending;
     Camera cam;
-    cam.Follow(player.body.x, player.body.y);
-
-    bool quit = false;
-    bool restart = false;
-    bool win = false;
-
+    bool won = false, god = false, freeze = false, small = false;
+    int deaths = 0, speed = 2;
+    double elapsed = 0, acc = 0, render = 1;
+    string message;
+    auto respawn = [&] {
+        player.Reset(static_cast<float>(map.SpawnX()), map.SpawnY() + 1.0f - PLAYER_H);
+        player.invuln = 1;
+        pending = {};
+    };
+    auto reset = [&] {
+        respawn();
+        elapsed = acc = 0;
+        deaths = 0;
+        won = false;
+        message = "收集全部 o 宝石，抵达 E 出口。碰到敌人后保留已收集的宝石。";
+    };
+    reset();
     auto last = chrono::steady_clock::now();
-    float acc = 0.0f;
-
-    while (!quit && !win)
-    {
-        inputMode.DiscardPending();
-        Input in = ReadInput(quit, restart);
-        if (restart) break;
-
-        auto now = chrono::steady_clock::now();
-        float frame = chrono::duration<float>(now - last).count();
+    for (;;) {
+        keys.Poll();
+        if (keys.Pressed('Q') || keys.Pressed(VK_ESCAPE)) break;
+        const auto now = chrono::steady_clock::now();
+        const double delta = min(0.2, chrono::duration<double>(now-last).count());
         last = now;
-        if (frame > 0.20f) frame = 0.20f;
-        acc += frame;
-
-        while (acc >= STEP)
-        {
-            player.Update(in, map.View(), STEP);
-            map.UpdateEnemies(STEP);
-            seconds += STEP;
-
-            int got = map.CollectGems(player.body.x, player.body.y,
-                                      player.body.w, player.body.h);
-            if (got > 0)
-            {
-                gems += got;
-                snprintf(msg, sizeof(msg), "吃到宝石 x%d（还剩 %d）", got, map.GemLeft());
+        if (!screen.Fits()) {
+            if (!small) {
+                printf("\x1b[2J\x1b[H请放大窗口至至少 80 列、22 行。Q 退出");
+                fflush(stdout);
             }
-
-            for (int i = 0; i < map.EnemyTotal(); ++i)
-            {
-                const ClassicEnemy& e = map.EnemyAt(i);
-                if (!e.alive) continue;
-                if (!AabbOverlap(player.body.x, player.body.y, player.body.w, player.body.h,
-                                 e.x + 0.1f, e.y + 0.1f, 0.8f, 0.8f)) continue;
-                if (player.Invulnerable()) continue;
-
-                ++deaths;
-                player.body.x = (float)map.SpawnX();
-                player.body.y = (float)map.SpawnY() - (PLAYER_H - 1.0f);
-                player.body.vx = 0.0f;
-                player.body.vy = 0.0f;
-                player.invuln = 1.0f;
-                snprintf(msg, sizeof(msg), "被撞了！回到出生点（失误 %d）", deaths);
-                break;
-            }
-
-            if (map.AtExit(player.body.x, player.body.y, player.body.w, player.body.h))
-            {
-                win = true;
-                acc = 0.0f;
-                break;
-            }
-
-            acc -= STEP;
+            small = true;
+            pending = {};
+            Sleep(30);
+            continue;
         }
-
+        if (small) {
+            small = false;
+            render = 1;
+            keys.SuppressHeld();
+        }
+        if (keys.Pressed('R')) {
+            if (!load()) return 1;
+            reset();
+            keys.SuppressHeld();
+            render = 1;
+            last = chrono::steady_clock::now();
+            continue;
+        }
+        if (!won && keys.Pressed(VK_F5)) {
+            GmPanel gm;
+            gm.Toggle(L"无敌", god);
+            gm.Speed(speed);
+            gm.Toggle(L"冻结敌人", freeze);
+            gm.Action(L"回到出生点", respawn);
+            gm.Action(L"收集所有宝石", [&] {
+                map.CollectGems(0, 0, static_cast<float>(map.Width()), static_cast<float>(map.Height()));
+                message = "已集齐宝石，前往 E 出口。";
+            });
+            gm.Show(keys);
+            pending = {};
+            acc = 0;
+            render = 1;
+            last = chrono::steady_clock::now();
+            continue;
+        }
+        if (!won) {
+            pending.left = keys.Held('A') || keys.Held(VK_LEFT);
+            pending.right = keys.Held('D') || keys.Held(VK_RIGHT);
+            pending.jumpHeld = keys.Held(VK_SPACE) || keys.Held('W') || keys.Held(VK_UP);
+            pending.jumpPressed |= keys.Pressed(VK_SPACE) || keys.Pressed('W') || keys.Pressed(VK_UP);
+            pending.dashPressed |= keys.Pressed(VK_SHIFT) || keys.Pressed('K');
+            acc += delta * speed / 2.0;
+            elapsed += delta;
+        }
+        while (!won && acc >= STEP) {
+            acc -= STEP;
+            player.DebugGod(god);
+            player.Update(pending, map.View(), STEP);
+            pending.jumpPressed = pending.dashPressed = false;
+            if (!freeze) map.UpdateEnemies(STEP);
+            const Body& b = player.body;
+            if (map.CollectGems(b.x, b.y, b.w, b.h))
+                message = "收集到宝石！还剩 " + to_string(map.GemLeft()) + " 颗";
+            for (int i = 0; i < map.EnemyTotal(); ++i) {
+                const auto& e = map.EnemyAt(i);
+                if (!e.alive || player.Invulnerable()) continue;
+                if (!AabbOverlap(b.x, b.y, b.w, b.h, e.x+0.1f, e.y+0.1f, 0.8f, 0.8f)) continue;
+                ++deaths;
+                respawn();
+                message = "碰到敌人，已回到出生点。起跳后再按一次跳跃可二段跳。";
+                break;
+            }
+            won = map.AtExit(b.x, b.y, b.w, b.h);
+        }
+        render += delta;
+        if (render < 1.0/30.0) { Sleep(2); continue; }
+        render = 0;
         cam.Follow(player.body.x, player.body.y);
-
         ClearFb();
         DrawWorld(map, cam);
-
-        for (int i = 0; i < map.GemTotal(); ++i)
-        {
-            const ClassicGem& g = map.GemAt(i);
-            if (!g.taken) DrawEntity(cam, g.x, g.y, 'o', C_GEM);
+        for (int i = 0; i < map.GemTotal(); ++i) {
+            const auto& gem = map.GemAt(i);
+            if (!gem.taken) DrawEntity(cam, gem.x, gem.y, 'o', C_GEM);
         }
-        for (int i = 0; i < map.EnemyTotal(); ++i)
-        {
-            const ClassicEnemy& e = map.EnemyAt(i);
-            if (!e.alive) continue;
-            DrawEntity(cam, (int)floor(e.x), (int)floor(e.y), e.kind, e.kind == 'g' ? C_ENEMY : C_FLY);
+        for (int i = 0; i < map.EnemyTotal(); ++i) {
+            const auto& e = map.EnemyAt(i);
+            if (e.alive) DrawEntity(cam, static_cast<int>(floor(e.x)), static_cast<int>(floor(e.y)),
+                                    e.kind, e.kind == 'g' ? C_ENEMY : C_FLY);
         }
-        DrawEntity(cam, (int)floor(player.body.x + 0.1f),
-                   (int)floor(player.body.y + 0.1f), '@', C_PLAYER);
-
-        DrawHud(map, gems, deaths, seconds, msg, win);
+        const Body& b = player.body;
+        const int px = static_cast<int>(floor(b.x + b.w/2));
+        const int feet = static_cast<int>(floor(b.y + b.h - 0.01f));
+        DrawEntity(cam, px, feet-1, '@', player.Invulnerable() ? C_GEM : C_PLAYER);
+        DrawEntity(cam, px, feet, player.Dashing() ? '>' : '|', C_PLAYER);
+        char status[160];
+        snprintf(status, sizeof(status), " 经典模式   宝石 %d/%d   用时 %.1fs   失误 %d   %s %s",
+                 map.GemTotal()-map.GemLeft(), map.GemTotal(), elapsed, deaths,
+                 god ? "无敌" : "", freeze ? "敌人冻结" : "");
+        DrawText(VIEW_H, status, C_HUD);
+        DrawText(VIEW_H+1, " A/D 移动   空格 二段跳   K/Shift 冲刺   F5 GM   R 重开   Q 退出", C_HUD);
+        DrawText(VIEW_H+2, won ? " 通关！按 R 再玩一次，或按 Q 返回菜单。" : message.c_str(), won ? C_EXIT : C_WARN);
+        if (!won) DrawText(VIEW_H+3, map.GemLeft() ? " 找齐 o 才能打开 E 出口，冲刺可以穿过敌人。" :
+                           " 出口已开启，前往 E！", map.GemLeft() ? C_GEM : C_EXIT);
         FlushFb();
-
-        Sleep(1);
     }
-
-    if (win)
-    {
-        for (int i = 3; i > 0; --i)
-        {
-            ClearFb();
-            char line[128];
-            snprintf(line, sizeof(line), "通关！用时 %.1fs，失误 %d 次", seconds, deaths);
-            DrawText(10, "========================================", C_EXIT);
-            DrawText(11, "            通  关", C_EXIT);
-            DrawText(12, line, C_EXIT);
-            DrawText(13, "========================================", C_EXIT);
-            snprintf(line, sizeof(line), "             %d 秒后回到标题", i);
-            DrawText(15, line, C_NONE);
-            FlushFb();
-            Pause(1000);
-        }
-    }
-
-    HideCursor(false);
-    system("cls");
     return 0;
 }

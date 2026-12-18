@@ -36,6 +36,9 @@
     <ClInclude Include="include\enemy.h">
       <Filter>头文件</Filter>
     </ClInclude>
+    <ClInclude Include="include\game_console.h">
+      <Filter>头文件</Filter>
+    </ClInclude>
     <ClInclude Include="include\game_debug.h">
       <Filter>头文件</Filter>
     </ClInclude>

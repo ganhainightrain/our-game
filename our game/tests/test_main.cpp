@@ -4,6 +4,7 @@
 #include <windows.h>
 
 #include "editor.h"
+#include "map.h"
 #include "level.h"
 #include "player.h"
 #include "replay.h"
@@ -206,6 +207,102 @@ static void TestLevel()
     }
 }
 
+static void TestRegression()
+{
+    Section("回归测试：关卡加载与编辑");
+    {
+        auto rows = BlankLevel();
+        for (int y = 1; y <= 5; ++y)
+            for (int x = 1; x < LEVEL_W - 1; ++x)
+                rows[y][x] = y <= 3 ? 'o' : 'g';
+        const char* file = "_t_regression_level.txt";
+        FILE* f = fopen(file, "wb");
+        Check(f != nullptr, "创建超限地图");
+        if (f)
+        {
+            fputs("\xEF\xBB\xBF", f);
+            for (const auto& row : rows) fprintf(f, "%s\n", row.c_str());
+            fclose(f);
+            LevelData lv;
+            vector<LevelError> errors;
+            bool ok = LevelLoader(LEVEL_W, LEVEL_H).Load(file, lv, errors);
+            Check(ok, "UTF-8 BOM 地图能正常加载");
+            Check(ok && lv.gems.size() == LEVEL_MAX_GEMS &&
+                  lv.enemies.size() == LEVEL_MAX_ENEMIES, "超限实体按警告实际截断");
+            Check(ok && CountFatal(errors) == 0 && !errors.empty(), "超限地图仍给出警告");
+            Check(ok && lv.at(80, 3) == '.' && lv.at(80, 5) == '.', "被丢弃的实体还原为空地");
+            remove(file);
+        }
+    }
+    {
+        LevelEditor ed;
+        Check(!ed.PutGem(0, 0) && !ed.PutEnemy(0, 0, 'g'), "墙上不能放置实体");
+        Check(!ed.PutGem(ed.Data().spawnX, ed.Data().spawnY), "不能覆盖出生点");
+        Check(ed.PutGem(7, 3) && !ed.PutEnemy(7, 3, 'g') &&
+              !ed.SetSpawn(7, 3) && !ed.ToggleExit(7, 3), "宝石不被其他实体覆盖");
+        Check(ed.PutEnemy(8, 3, 'g') && !ed.PutGem(8, 3), "敌人不被宝石覆盖");
+        Check(ed.ToggleExit(9, 3) && !ed.PutGem(9, 3) &&
+              !ed.PutEnemy(9, 3, 'f') && !ed.SetSpawn(9, 3), "出口不被实体覆盖");
+        Check(ed.SetSpawn(6, 10), "可以移动出生点到空地");
+        ed.SetTile(6, 10, '#');
+        Check(ed.TileAt(6, 10) == '.', "不允许把出生点改成墙");
+        ed.SetTile(7, 3, '=');
+        Check(ed.GemCount() == 0 && ed.TileAt(7, 3) == '=', "修改地形后不存在隐藏宝石");
+        ed.SetTile(0, 5, '.');
+        string err;
+        Check(!ed.SaveTo("_t_regression_invalid.txt", err), "无效地图无法保存");
+    }
+}
+
+static void TestEditingAndClassic()
+{
+    Section("编辑器与经典模式");
+    LevelEditor ed;
+    Check(!ed.Paint(0,3,'.') && !ed.Paint(2,LEVEL_H-2,'#'), "保护边界和出生点");
+    Check(!ed.Paint(2,LEVEL_H-3,'#') && !ed.Paint(8,1,'@'), "出生点上方预留角色空间");
+    ed.Paint(5,4,'#');
+    ed.Paint(6,4,'#',true);
+    Check(ed.Undo() && ed.TileAt(5,4)=='.' && ed.TileAt(6,4)=='.', "一次拖画整体撤销");
+    Check(ed.Redo() && ed.TileAt(5,4)=='#' && ed.TileAt(6,4)=='#', "重做整次拖画");
+    ed.Undo();
+    ed.Paint(6,4,'o');
+    Check(!ed.Redo() && ed.GemCount()==1, "新操作清除重做记录");
+    Check(ed.Paint(6,4,'.') && ed.GemCount()==0 && ed.Undo() && ed.GemCount()==1, "擦除后恢复宝石");
+    Check(ed.Paint(7,3,'E') && ed.Data().exitCount==1 && ed.Paint(7,3,'.') &&
+          ed.Data().exitCount==0, "出口数量跟随画笔变化");
+
+    GameMap map;
+    string err;
+    const bool ok = map.LoadBuiltIn(err);
+    Check(ok && map.GemTotal()==6 && map.ExitCount()==1, "经典地图独立载入");
+    if (!ok) return;
+    Check(!map.AtExit(80,15,1,1), "宝石未集齐时出口保持关闭");
+    Player player;
+    player.Reset(static_cast<float>(map.SpawnX()),map.SpawnY()+1.0f-PLAYER_H);
+    const int jumps[] = {6,12,18,25,62};
+    size_t next = 0;
+    bool hit = false, won = false;
+    for (int i=0; i<480 && !won; ++i) {
+        Input in;
+        in.right = in.jumpHeld = true;
+        const Body& b = player.body;
+        if (next < std::size(jumps) && b.onGround && b.x >= jumps[next]) {
+            in.jumpPressed = true;
+            ++next;
+        }
+        player.Update(in,map.View(),STEP);
+        map.UpdateEnemies(STEP);
+        map.CollectGems(b.x,b.y,b.w,b.h);
+        for (int n=0; n<map.EnemyTotal(); ++n) {
+            const auto& e = map.EnemyAt(n);
+            if (e.alive && AabbOverlap(b.x,b.y,b.w,b.h,e.x+0.1f,e.y+0.1f,0.8f,0.8f)) hit = true;
+        }
+        won = map.AtExit(b.x,b.y,b.w,b.h);
+    }
+    Check(!hit && won && map.GemLeft()==0, "不使用 GM，跳跃避敌并收齐六颗宝石通关");
+    Check(map.LoadBuiltIn(err) && map.GemLeft()==6 && !map.AtExit(80,15,1,1), "重开后恢复宝石和出口");
+}
+
 static void TestReplay()
 {
     Section("模块二 录制回放");
@@ -388,6 +485,8 @@ int main()
     TestLevel();
     TestReplay();
     TestEditor();
+    TestRegression();
+    TestEditingAndClassic();
 
     printf("\n===== 结果：通过 %d 项，失败 %d 项 =====\n", g_pass, g_fail);
     return g_fail == 0 ? 0 : 1;

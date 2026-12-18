@@ -155,6 +155,7 @@
     <ClInclude Include="include\debug_settings.h" />
     <ClInclude Include="include\editor.h" />
     <ClInclude Include="include\enemy.h" />
+    <ClInclude Include="include\game_console.h" />
     <ClInclude Include="include\game_debug.h" />
     <ClInclude Include="include\level.h" />
     <ClInclude Include="include\map.h" />

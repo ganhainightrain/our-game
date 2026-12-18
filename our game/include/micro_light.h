@@ -2,4 +2,6 @@
 #pragma once
 #include <string>
 
-int RunMicroLight(int argc, char** argv, const std::string& levelPath = {});
+struct LevelData;
+int RunMicroLight(int argc, char** argv, const std::string& levelPath = {},
+                  const LevelData* preview = nullptr);

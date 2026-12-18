@@ -1,4 +1,7 @@
 ﻿// 由王梓秋完成。
+#define NOMINMAX
+#define WIN32_LEAN_AND_MEAN
+#include "game_console.h"
 #include "game_debug.h"
 #include "campaign.h"
 
@@ -217,4 +220,103 @@ bool DebugHotkey(int vk, DebugFlags& f) {
     case 0x73: f.diagnostics = !f.diagnostics; return true;
     default:   return false;
     }
+}
+
+void GmPanel::Toggle(const wchar_t* name, bool& value) {
+    items.push_back({name, [&value] { return value ? L"已开启" : L"已关闭"; },
+                     [&value](int) { value = !value; }, [&value] { value = !value; }});
+}
+
+void GmPanel::Speed(int& rate) {
+    // 以半速为单位，1、2、4 分别对应半速、正常、双倍。
+    auto adjust = [&rate](int step) {
+        rate = step > 0 ? (rate == 4 ? 1 : rate * 2) : (rate == 1 ? 4 : rate / 2);
+    };
+    Choice(L"游戏速度", [&rate] { return rate == 1 ? L"0.5x" : rate == 2 ? L"1.0x" : L"2.0x"; },
+           adjust, [adjust] { adjust(1); });
+}
+
+void GmPanel::Action(const wchar_t* name, std::function<void()> apply) {
+    items.push_back({name, [] { return L"Enter 执行"; }, {}, apply});
+}
+
+void GmPanel::Choice(const wchar_t* name, std::function<std::wstring()> value,
+                     std::function<void(int)> change, std::function<void()> apply) {
+    items.push_back({name, value, change, apply});
+}
+
+void GmPanel::Show(ConsoleKeyboard& keys) {
+    using namespace std;
+    const HANDLE out = GetStdHandle(STD_OUTPUT_HANDLE);
+    const int count = static_cast<int>(items.size());
+    if (!count) return;
+    int selected = 0, oldWidth = 0, oldHeight = 0;
+    bool redraw = true;
+    wstring feedback;
+    keys.SuppressHeld();
+    for (;;) {
+        keys.Poll();
+        if (keys.Pressed(VK_F5) || keys.Pressed(VK_ESCAPE)) break;
+        const int nav = int(keys.Pressed(VK_DOWN) || keys.Pressed('S'))
+                      - int(keys.Pressed(VK_UP) || keys.Pressed('W'));
+        const int step = int(keys.Pressed(VK_RIGHT) || keys.Pressed('D'))
+                       - int(keys.Pressed(VK_LEFT) || keys.Pressed('A'));
+        if (nav) {
+            selected = (selected + nav + count) % count;
+            feedback.clear();
+            redraw = true;
+        }
+        auto& row = items[selected];
+        if (step && row.change) {
+            row.change(step);
+            feedback.clear();
+            redraw = true;
+        } else if (keys.Pressed(VK_RETURN) || keys.Pressed(VK_SPACE)) {
+            row.apply();
+            feedback = L"已应用  " + row.name;
+            redraw = true;
+        }
+        CONSOLE_SCREEN_BUFFER_INFO info{};
+        if (!GetConsoleScreenBufferInfo(out, &info)) break;
+        const int width = info.srWindow.Right - info.srWindow.Left + 1;
+        const int height = info.srWindow.Bottom - info.srWindow.Top + 1;
+        if (redraw || width != oldWidth || height != oldHeight) {
+            oldWidth = width;
+            oldHeight = height;
+            redraw = false;
+            const int left = max(1, (width - 60) / 2 + 1);
+            const int top = max(1, (height - count - 6) / 2 + 1);
+            wstring text;
+            auto at = [&](int x, int y) {
+                text += L"\x1b[" + to_wstring(top + y) + L";" + to_wstring(left + x) + L"H";
+            };
+            auto line = [&](int y, const wchar_t* color, const wstring& label) {
+                at(0, y);
+                text += color;
+                text.append(60, L' ');
+                at(2, y);
+                text += label;
+            };
+            const auto base = L"\x1b[0;38;5;252;48;5;235m";
+            const auto accent = L"\x1b[0;38;5;121;48;5;235m";
+            line(0, L"\x1b[0;1;38;5;159;48;5;24m", L"GM 控制台                                  已暂停");
+            line(1, base, L"上下选择    左右调整    Enter 确认");
+            for (int i = 0; i < count; ++i) {
+                line(i+2, i == selected ? L"\x1b[0;1;38;5;232;48;5;117m" : base,
+                     (i == selected ? L"> " : L"  ") + items[i].name);
+                at(30, i+2);
+                text += items[i].value();
+            }
+            line(count+2, accent, feedback);
+            line(count+3, base, L"F5 / Esc  返回游戏");
+            text += L"\x1b[0m";
+            DWORD written = 0;
+            WriteConsoleW(out, text.data(), static_cast<DWORD>(text.size()), &written, nullptr);
+        }
+        Sleep(10);
+    }
+    keys.SuppressHeld();
+    DWORD written = 0;
+    constexpr wchar_t clear[] = L"\x1b[0m\x1b[2J\x1b[H";
+    WriteConsoleW(out, clear, static_cast<DWORD>(std::size(clear)-1), &written, nullptr);
 }
