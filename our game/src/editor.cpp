@@ -1,4 +1,4 @@
-// ÓÉÍõè÷ÇïÍê³É¡£
+ï»¿// ç”±ç‹æ¢“ç§‹å®Œæˆã€‚
 #define NOMINMAX
 #define _CRT_SECURE_NO_WARNINGS
 #include "editor.h"
@@ -22,7 +22,7 @@ const int KEY_DEL   = -7;
 const int KEY_F7    = -8;
 const char brushes[] = "#=.ogf@E";
 const int brushWidths[] = {7,9,9,9,11,11,11,9};
-const char* brushNames[] = {"Ç½", "Æ½Ì¨", "ÏğÆ¤", "±¦Ê¯", "Ñ²Âß¹Ö", "·ÉĞĞ¹Ö", "³öÉúµã", "³ö¿Ú"};
+const char* brushNames[] = {"å¢™", "å¹³å°", "æ©¡çš®", "å®çŸ³", "å·¡é€»æ€ª", "é£è¡Œæ€ª", "å‡ºç”Ÿç‚¹", "å‡ºå£"};
 
 string PathToUtf8(const string& path)
 {
@@ -39,15 +39,15 @@ string PathToUtf8(const string& path)
     return utf8;
 }
 }
-//¹¹Ôìº¯Êı
+//æ„é€ å‡½æ•°
 LevelEditor::LevelEditor(int w, int h)
 {
     lv_.w = w;
     lv_.h = h;
-    lv_.rows.assign(h, string(w, '.'));//´´½¨È«ÊÇ"."µÄµØÍ¼
-    for (int x = 0; x < w; ++x) { lv_.rows[0][x] = '#'; lv_.rows[h - 1][x] = '#'; }//¼ÓÒ»È¦Ç½£¨ÉÏÏÂ£©
-    for (int y = 0; y < h; ++y) { lv_.rows[y][0] = '#'; lv_.rows[y][w - 1] = '#'; }//¼ÓÒ»È¦Ç½£¨×óÓÒ£©
-    lv_.spawnX = 2;//ÉèÖÃ³õÊ¼³öÉíµã
+    lv_.rows.assign(h, string(w, '.'));//åˆ›å»ºå…¨æ˜¯"."çš„åœ°å›¾
+    for (int x = 0; x < w; ++x) { lv_.rows[0][x] = '#'; lv_.rows[h - 1][x] = '#'; }//åŠ ä¸€åœˆå¢™ï¼ˆä¸Šä¸‹ï¼‰
+    for (int y = 0; y < h; ++y) { lv_.rows[y][0] = '#'; lv_.rows[y][w - 1] = '#'; }//åŠ ä¸€åœˆå¢™ï¼ˆå·¦å³ï¼‰
+    lv_.spawnX = 2;//è®¾ç½®åˆå§‹å‡ºèº«ç‚¹
     lv_.spawnY = h - 2;
     cx_ = lv_.spawnX;
     cy_ = lv_.spawnY;
@@ -61,12 +61,12 @@ int LevelEditor::Run(const string& path, Preview play)
     string err;
     if (!LoadFrom(path, err)) {
         if (GetFileAttributesA(path.c_str()) != INVALID_FILE_ATTRIBUTES) {
-            printf("ÎŞ·¨°²È«´ò¿ª¹Ø¿¨£¬Ô­ÎÄ¼ş±£³Ö²»±ä¡£\n%s\n", err.c_str());
+            printf("æ— æ³•å®‰å…¨æ‰“å¼€å…³å¡ï¼ŒåŸæ–‡ä»¶ä¿æŒä¸å˜ã€‚\n%s\n", err.c_str());
             return 1;
         }
         dirty_ = true;
-        msg_ = "ĞÂ¹Ø¿¨£¬Çë·ÅÖÃ³ö¿Ú E";
-    } else msg_ = "ÒÑÔØÈëµØÍ¼£¬°´ H ²é¿´²Ù×÷ËµÃ÷";
+        msg_ = "æ–°å…³å¡ï¼Œè¯·æ”¾ç½®å‡ºå£ E";
+    } else msg_ = "å·²è½½å…¥åœ°å›¾ï¼ŒæŒ‰ H æŸ¥çœ‹æ“ä½œè¯´æ˜";
 
     HANDLE input = GetStdHandle(STD_INPUT_HANDLE);
     HANDLE output = GetStdHandle(STD_OUTPUT_HANDLE);
@@ -166,14 +166,14 @@ int LevelEditor::Run(const string& path, Preview play)
 bool LevelEditor::Paint(int x, int y, char brush, bool joinStroke)
 {
     if (x <= 0 || y <= 0 || x >= lv_.w-1 || y >= lv_.h-1) {
-        msg_ = "±ß½çÇ½ÒÑËø¶¨";
+        msg_ = "è¾¹ç•Œå¢™å·²é”å®š";
         return false;
     }
     const bool spawn = x == lv_.spawnX && y == lv_.spawnY;
-    if (spawn && brush != '@') { msg_ = "ÇëÏÈÒÆ¶¯³öÉúµã"; return false; }
+    if (spawn && brush != '@') { msg_ = "è¯·å…ˆç§»åŠ¨å‡ºç”Ÿç‚¹"; return false; }
     if ((brush == '@' && TileAt(x,y-1) == '#') ||
         (brush == '#' && x == lv_.spawnX && y+1 == lv_.spawnY)) {
-        msg_ = "½ÇÉ«Éí¸ß½Ó½üÁ½¸ñ£¬ÇëÔÚ³öÉúµãÉÏ·½Áô³öÒ»¸ñ¿Õ¼ä";
+        msg_ = "è§’è‰²èº«é«˜æ¥è¿‘ä¸¤æ ¼ï¼Œè¯·åœ¨å‡ºç”Ÿç‚¹ä¸Šæ–¹ç•™å‡ºä¸€æ ¼ç©ºé—´";
         return false;
     }
     LevelData before = lv_;
@@ -188,7 +188,7 @@ bool LevelEditor::Paint(int x, int y, char brush, bool joinStroke)
     case 'E': ok = TileAt(x,y) == 'E' || ToggleExit(x,y); break;
     default: return false;
     }
-    if (!ok) { msg_ = "¸Ã¸ñÒÑÕ¼ÓÃ»òÊıÁ¿ÒÑÂú£¬ÇëÏÈÓÃÏğÆ¤Çå¿Õ"; return false; }
+    if (!ok) { msg_ = "è¯¥æ ¼å·²å ç”¨æˆ–æ•°é‡å·²æ»¡ï¼Œè¯·å…ˆç”¨æ©¡çš®æ¸…ç©º"; return false; }
     if (before.rows == lv_.rows && before.gems.size() == lv_.gems.size() &&
         before.enemies.size() == lv_.enemies.size() &&
         before.spawnX == lv_.spawnX && before.spawnY == lv_.spawnY) {
@@ -201,7 +201,7 @@ bool LevelEditor::Paint(int x, int y, char brush, bool joinStroke)
     }
     redo_.clear();
     dirty_ = ComposeRows() != saved_;
-    msg_ = "ÒÑĞŞ¸Ä   Z ³·Ïú   Y ÖØ×ö";
+    msg_ = "å·²ä¿®æ”¹   Z æ’¤é”€   Y é‡åš";
     return true;
 }
 
@@ -230,7 +230,7 @@ bool LevelEditor::HandleKey(int key)
     if (showHelp_) { showHelp_ = false; msg_.clear(); return true; }
     if (key >= '1' && key <= '8') {
         brush_ = brushes[key-'1'];
-        msg_ = "°´¿Õ¸ñÂä±Ê£¬»òÔÚµØÍ¼ÉÏÓÃÊó±ê×ó¼ü»æÖÆ";
+        msg_ = "æŒ‰ç©ºæ ¼è½ç¬”ï¼Œæˆ–åœ¨åœ°å›¾ä¸Šç”¨é¼ æ ‡å·¦é”®ç»˜åˆ¶";
         return true;
     }
     if (key >= KEY_RIGHT && key <= KEY_UP) {
@@ -244,32 +244,32 @@ bool LevelEditor::HandleKey(int key)
     case 'q':
         if (!dirty_ || confirmQuit_) return false;
         confirmQuit_ = true;
-        msg_ = "ÉĞÎ´±£´æ£¬ÔÙ°´ Q ·ÅÆúĞŞ¸Ä£¬»ò°´ S ±£´æ";
+        msg_ = "å°šæœªä¿å­˜ï¼Œå†æŒ‰ Q æ”¾å¼ƒä¿®æ”¹ï¼Œæˆ–æŒ‰ S ä¿å­˜";
         break;
     case 'h': case '?': showHelp_ = true; break;
-    case 'z': case 26: msg_ = Undo() ? "ÒÑ³·Ïú" : "Ã»ÓĞ¿É³·ÏúµÄ²Ù×÷"; break;
-    case 'y': case 25: msg_ = Redo() ? "ÒÑÖØ×ö" : "Ã»ÓĞ¿ÉÖØ×öµÄ²Ù×÷"; break;
-    case 'b': continuous_ = !continuous_; msg_ = continuous_ ? "Á¬»­¿ªÆô£¬ÒÆ¶¯Ê±×Ô¶¯Âä±Ê" : "Á¬»­¹Ø±Õ"; break;
+    case 'z': case 26: msg_ = Undo() ? "å·²æ’¤é”€" : "æ²¡æœ‰å¯æ’¤é”€çš„æ“ä½œ"; break;
+    case 'y': case 25: msg_ = Redo() ? "å·²é‡åš" : "æ²¡æœ‰å¯é‡åšçš„æ“ä½œ"; break;
+    case 'b': continuous_ = !continuous_; msg_ = continuous_ ? "è¿ç”»å¼€å¯ï¼Œç§»åŠ¨æ—¶è‡ªåŠ¨è½ç¬”" : "è¿ç”»å…³é—­"; break;
     case ' ': case '\r': Paint(cx_,cy_,brush_); break;
     case 'x': case KEY_DEL: Paint(cx_,cy_,'.'); break;
     case 's': case 19: case KEY_F6: case 'v': case KEY_F5: case KEY_F7: {
         const auto errors = Validate();
         if (CountFatal(errors) || key == 'v' || key == KEY_F5) {
-            msg_ = errors.empty() ? "Ğ£ÑéÍ¨¹ı" : errors.front().ToString();
+            msg_ = errors.empty() ? "æ ¡éªŒé€šè¿‡" : errors.front().ToString();
             for (const auto& e : errors) if (e.fatal) { msg_ = e.ToString(); break; }
             break;
         }
         if (key == KEY_F7) {
             if (!preview_) break;
-            if (lv_.w != LEVEL_W || lv_.h != LEVEL_H) { msg_ = "ÊÔÍæĞèÒª 83 x 18 µØÍ¼"; break; }
-            if (!lv_.exitCount) { msg_ = "ÇëÏÈ·ÅÖÃ³ö¿Ú E"; break; }
+            if (lv_.w != LEVEL_W || lv_.h != LEVEL_H) { msg_ = "è¯•ç©éœ€è¦ 83 x 18 åœ°å›¾"; break; }
+            if (!lv_.exitCount) { msg_ = "è¯·å…ˆæ”¾ç½®å‡ºå£ E"; break; }
             const int result = preview_(lv_);
             printf("\x1b[2J\x1b[H\x1b[?25l");
             fflush(stdout);
-            msg_ = result ? "ÎŞ·¨Æô¶¯ÊÔÍæ" : "ÒÑ·µ»Ø±à¼­Æ÷£¬ĞŞ¸ÄÈÔ±£Áô";
+            msg_ = result ? "æ— æ³•å¯åŠ¨è¯•ç©" : "å·²è¿”å›ç¼–è¾‘å™¨ï¼Œä¿®æ”¹ä»ä¿ç•™";
         } else {
             string err;
-            msg_ = SaveTo(path_,err) ? "ÒÑ±£´æ   F7 ÊÔÍæ" : err;
+            msg_ = SaveTo(path_,err) ? "å·²ä¿å­˜   F7 è¯•ç©" : err;
         }
         break;
     }
@@ -284,7 +284,7 @@ bool LevelEditor::HandleKey(int key)
     return true;
 }
 
-//°Ñ¹â±êÏŞÖÆÔÚµØÍ¼ÄÚ
+//æŠŠå…‰æ ‡é™åˆ¶åœ¨åœ°å›¾å†…
 void LevelEditor::ClampCursor()
 {
     if (cx_ < 0) cx_ = 0;
@@ -311,11 +311,11 @@ void LevelEditor::Render() const
     string out;
     auto row = [&](int y) { out += "\x1b[" + to_string(y+1) + ";1H\x1b[0m\x1b[2K"; };
     row(0);
-    out += "\x1b[1;96mµØÍ¼±à¼­Æ÷  ";
-    out += dirty_ ? "\x1b[93mÎ´±£´æ" : "\x1b[92mÒÑ±£´æ";
+    out += "\x1b[1;96måœ°å›¾ç¼–è¾‘å™¨  ";
+    out += dirty_ ? "\x1b[93mæœªä¿å­˜" : "\x1b[92må·²ä¿å­˜";
     out += "\x1b[0m   X " + to_string(cx_) + "  Y " + to_string(cy_) +
-           "    ±¦Ê¯ " + to_string(GemCount()) + "/32   µĞÈË " + to_string(EnemyCount()) +
-           "/16   ³ö¿Ú " + to_string(lv_.exitCount);
+           "    å®çŸ³ " + to_string(GemCount()) + "/32   æ•Œäºº " + to_string(EnemyCount()) +
+           "/16   å‡ºå£ " + to_string(lv_.exitCount);
     row(1);
     for (int i=0; i<8; ++i) {
         out += brushes[i] == brush_ ? "\x1b[30;106m" : "\x1b[0;97m";
@@ -347,24 +347,24 @@ void LevelEditor::Render() const
         }
     }
     row(height_+2);
-    out += "·½Ïò¼üÒÆ¶¯  ¿Õ¸ñÂä±Ê  B Á¬»­";
-    out += continuous_ ? "\x1b[93m¿ª\x1b[0m" : "¹Ø";
-    out += "  ×ó¼ü»æÖÆ  ÓÒ¼ü²Á³ı  Z ³·Ïú  Y ÖØ×ö";
+    out += "æ–¹å‘é”®ç§»åŠ¨  ç©ºæ ¼è½ç¬”  B è¿ç”»";
+    out += continuous_ ? "\x1b[93må¼€\x1b[0m" : "å…³";
+    out += "  å·¦é”®ç»˜åˆ¶  å³é”®æ“¦é™¤  Z æ’¤é”€  Y é‡åš";
     row(height_+3);
-    out += "F5 Ğ£Ñé   S/F6 ±£´æ   F7 ÊÔÍæ   H °ïÖú   Q ÍË³ö";
+    out += "F5 æ ¡éªŒ   S/F6 ä¿å­˜   F7 è¯•ç©   H å¸®åŠ©   Q é€€å‡º";
     row(height_+4);
     out += "\x1b[93m" + msg_.substr(0,msg_.find('\n'));
     row(height_+5);
     out += "\x1b[90m" + PathToUtf8(path_);
     if (showHelp_) {
         const char* help[] = {
-            "µØÍ¼±à¼­Æ÷    °´ÈÎÒâ¼ü¹Ø±Õ°ïÖú",
-            "°´ 1 ÖÁ 8 »òµã»÷¹¤¾ßÀ¸Ñ¡±Ê£¬¿Õ¸ñÂä±Ê¡£·½Ïò¼üÒÆ¶¯£¬B ÇĞ»»Á¬»­¡£",
-            "Êó±ê×ó¼üÍÏ»­£¬ÓÒ¼ü²Á³ı¡£Ò»´ÎÍÏ»­¿ÉÒÔÕûÌå³·Ïú¡£",
-            "¿ì½İ¼ü  # Ç½   = Æ½Ì¨   . ÏğÆ¤   o ±¦Ê¯   g Ñ²Âß¹Ö   f ·ÉĞĞ¹Ö",
-            "@ ÒÆ¶¯³öÉúµã£¬E ·Å³ö¿Ú¡£Del Çå¿ÕÒ»¸ñ£¬±ß½çÇ½ÊÜ±£»¤¡£",
-            "Z ³·Ïú£¬Y ÖØ×ö¡£F5 Ğ£Ñé£¬S ±£´æ£¬±£´æÇ°×Ô¶¯±¸·İ .bak¡£",
-            "F7 ÊÔÍæµ±Ç°²İ¸å£¬ÓÎÏ·ÖĞ°´ Q ·µ»Ø¡£ÊÔÍæ²»»áĞ´ÈëµØÍ¼ÎÄ¼ş¡£"
+            "åœ°å›¾ç¼–è¾‘å™¨    æŒ‰ä»»æ„é”®å…³é—­å¸®åŠ©",
+            "æŒ‰ 1 è‡³ 8 æˆ–ç‚¹å‡»å·¥å…·æ é€‰ç¬”ï¼Œç©ºæ ¼è½ç¬”ã€‚æ–¹å‘é”®ç§»åŠ¨ï¼ŒB åˆ‡æ¢è¿ç”»ã€‚",
+            "é¼ æ ‡å·¦é”®æ‹–ç”»ï¼Œå³é”®æ“¦é™¤ã€‚ä¸€æ¬¡æ‹–ç”»å¯ä»¥æ•´ä½“æ’¤é”€ã€‚",
+            "å¿«æ·é”®  # å¢™   = å¹³å°   . æ©¡çš®   o å®çŸ³   g å·¡é€»æ€ª   f é£è¡Œæ€ª",
+            "@ ç§»åŠ¨å‡ºç”Ÿç‚¹ï¼ŒE æ”¾å‡ºå£ã€‚Del æ¸…ç©ºä¸€æ ¼ï¼Œè¾¹ç•Œå¢™å—ä¿æŠ¤ã€‚",
+            "Z æ’¤é”€ï¼ŒY é‡åšã€‚F5 æ ¡éªŒï¼ŒS ä¿å­˜ï¼Œä¿å­˜å‰è‡ªåŠ¨å¤‡ä»½ .bakã€‚",
+            "F7 è¯•ç©å½“å‰è‰ç¨¿ï¼Œæ¸¸æˆä¸­æŒ‰ Q è¿”å›ã€‚è¯•ç©ä¸ä¼šå†™å…¥åœ°å›¾æ–‡ä»¶ã€‚"
         };
         for (int i=0; i<static_cast<int>(std::size(help)); ++i) {
             row(2+i);
@@ -378,7 +378,7 @@ void LevelEditor::Render() const
     WriteFile(GetStdHandle(STD_OUTPUT_HANDLE),out.data(),static_cast<DWORD>(out.size()),&written,nullptr);
 }
 
-//´ÓÎÄ¼ş¼ÓÔØ¹Ø¿¨
+//ä»æ–‡ä»¶åŠ è½½å…³å¡
 bool LevelEditor::LoadFrom(const string& path, string& err)
 {
     LevelLoader loader(lv_.w, lv_.h);
@@ -387,7 +387,7 @@ bool LevelEditor::LoadFrom(const string& path, string& err)
 
     if (!loader.Load(path, loaded, errs))
     {
-        err = CountFatal(errs) > 0 ? errs[0].ToString() : "¶Á²»µ½¹Ø¿¨ÎÄ¼ş";
+        err = CountFatal(errs) > 0 ? errs[0].ToString() : "è¯»ä¸åˆ°å…³å¡æ–‡ä»¶";
         return false;
     }
 
@@ -401,7 +401,7 @@ bool LevelEditor::LoadFrom(const string& path, string& err)
     dirty_ = false;
     return true;
 }
-//±£´æÇ°ÏÈ±¸·İ£¬AI¸¨Öú
+//ä¿å­˜å‰å…ˆå¤‡ä»½ï¼ŒAIè¾…åŠ©
 bool LevelEditor::SaveTo(const string& path, string& err)
 {
     const auto errors = Validate();
@@ -411,7 +411,7 @@ bool LevelEditor::SaveTo(const string& path, string& err)
         fclose(old);
         string bak = path + ".bak";
         if (!CopyFileA(path.c_str(), bak.c_str(), FALSE)) {
-            err = "±¸·İÊ§°Ü£¬ÒÑÈ¡Ïû±£´æ£¬Ô­ÎÄ¼ş±£³Ö²»±ä";
+            err = "å¤‡ä»½å¤±è´¥ï¼Œå·²å–æ¶ˆä¿å­˜ï¼ŒåŸæ–‡ä»¶ä¿æŒä¸å˜";
             return false;
         }
     }
@@ -420,7 +420,7 @@ bool LevelEditor::SaveTo(const string& path, string& err)
 
     dirty_ = false;
     saved_ = ComposeRows();
-    msg_ = "ÒÑ´æÅÌ£º" + PathToUtf8(path);
+    msg_ = "å·²å­˜ç›˜ï¼š" + PathToUtf8(path);
     return true;
 }
 

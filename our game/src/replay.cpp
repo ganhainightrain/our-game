@@ -1,11 +1,11 @@
-// ÓÉÍõè÷ÇïÍê³É¡£
+ï»¿// ç”±ç‹æ¢“ç§‹å®Œæˆã€‚
 #include "replay.h"
 
 #include <fstream>
 #include <sstream>
 
 using namespace std;
-//°ÑÒ»Ö¡Íæ¼ÒÊäÈëÖĞµÄÁù¸ö²¼¶û±äÁ¿Ñ¹Ëõ³ÉÒ»¸ö 8 Î»ÎŞ·ûºÅÕûÊı£¨AI¸¨Öú£©
+//æŠŠä¸€å¸§ç©å®¶è¾“å…¥ä¸­çš„å…­ä¸ªå¸ƒå°”å˜é‡å‹ç¼©æˆä¸€ä¸ª 8 ä½æ— ç¬¦å·æ•´æ•°ï¼ˆAIè¾…åŠ©ï¼‰
 unsigned char ReplayFrame::Pack(const Input& in)
 {
     unsigned char m = 0;
@@ -17,7 +17,7 @@ unsigned char ReplayFrame::Pack(const Input& in)
     if (in.attackPressed) m |= 32;
     return m;
 }
-//°Ñ Pack Éú³ÉµÄÒ»¸ö×Ö½Ú»¹Ô­³É Input£¨AI¸¨Öú£©
+//æŠŠ Pack ç”Ÿæˆçš„ä¸€ä¸ªå­—èŠ‚è¿˜åŸæˆ Inputï¼ˆAIè¾…åŠ©ï¼‰
 Input ReplayFrame::Unpack(unsigned char mask)
 {
     Input in{};
@@ -34,50 +34,50 @@ void Replay::Clear()
 {
     frames_.clear();
 }
-//Â¼ÖÆÒ»Ö¡ÊäÈë£¬°Ñ´ò°üºóµÄÒ»¸ö×Ö½Ú×·¼Óµ½»Ø·ÅÄ©Î²
+//å½•åˆ¶ä¸€å¸§è¾“å…¥ï¼ŒæŠŠæ‰“åŒ…åçš„ä¸€ä¸ªå­—èŠ‚è¿½åŠ åˆ°å›æ”¾æœ«å°¾
 void Replay::Record(const Input& in)
 {
     if ((int)frames_.size() >= MAX_FRAMES) return;
     frames_.push_back(ReplayFrame::Pack(in));
 }
-//¼ÆËã»Ø·ÅÊ±³¤
+//è®¡ç®—å›æ”¾æ—¶é•¿
 float Replay::Seconds() const
 {
     if (fps_ <= 0) return 0.0f;
     return (float)frames_.size() / (float)fps_;
 }
-//°´Ö¡ºÅÈ¡Input
+//æŒ‰å¸§å·å–Input
 Input Replay::At(size_t frame) const
 {
     if (frame >= frames_.size()) return Input{};
-    return ReplayFrame::Unpack(frames_[frame]);//×ª»¯ÎªInput
+    return ReplayFrame::Unpack(frames_[frame]);//è½¬åŒ–ä¸ºInput
 }
-//°´Ö¡ºÅ·µ»ØÔ­Ê¼ÑÚÂë£¬²»×ª»»³É Input
+//æŒ‰å¸§å·è¿”å›åŸå§‹æ©ç ï¼Œä¸è½¬æ¢æˆ Input
 unsigned char Replay::MaskAt(size_t frame) const
 {
     if (frame >= frames_.size()) return 0;
     return frames_[frame];
 }
-//°ÑÄÚ´æÖĞµÄ frames_ ÒÔÎÄ±¾ĞÎÊ½±£´æµ½ÎÄ¼ş£¬Ê¹ÓÃ¼òµ¥µÄĞĞ³Ì±àÂëÑ¹Ëõ
+//æŠŠå†…å­˜ä¸­çš„ frames_ ä»¥æ–‡æœ¬å½¢å¼ä¿å­˜åˆ°æ–‡ä»¶ï¼Œä½¿ç”¨ç®€å•çš„è¡Œç¨‹ç¼–ç å‹ç¼©
 bool Replay::Save(const string& path, string& err) const
 {
     ofstream f(path, ios::binary);
     if (!f)
     {
-        err = "Ğ´²»ÁË»Ø·ÅÎÄ¼ş£º" + path;
+        err = "å†™ä¸äº†å›æ”¾æ–‡ä»¶ï¼š" + path;
         return false;
     }
 
     f << "# replay v1\n";
     f << "# fps " << fps_ << "  frames " << frames_.size() << "\n";
-    f << "# Ã¿ĞĞ£ºÖØ¸´´ÎÊı ÑÚÂë(0~63)\n";
+    f << "# æ¯è¡Œï¼šé‡å¤æ¬¡æ•° æ©ç (0~63)\n";
 
     size_t i = 0;
     while (i < frames_.size())
     {
         unsigned char m = frames_[i];
         size_t run = 1;
-        //Ïòºó¿´ÏÂÒ»Ö¡ÊÇ·ñ»¹ÊÇÍ¬Ò»¸öÑÚÂë£»ÏàµÈ¾Í°Ñ run ¼Ó 1
+        //å‘åçœ‹ä¸‹ä¸€å¸§æ˜¯å¦è¿˜æ˜¯åŒä¸€ä¸ªæ©ç ï¼›ç›¸ç­‰å°±æŠŠ run åŠ  1
         while (i + run < frames_.size() && frames_[i + run] == m) ++run;
 
         f << run << " " << (int)m << "\n";
@@ -86,29 +86,29 @@ bool Replay::Save(const string& path, string& err) const
 
     if (!f)
     {
-        err = "Ğ´µ½Ò»°ëÊ§°ÜÁË£º" + path;
+        err = "å†™åˆ°ä¸€åŠå¤±è´¥äº†ï¼š" + path;
         return false;
     }
     return true;
 }
-//´ÓÎÄ¼ş¶Á»Ø»Ø·Å£¬½âÎöĞĞ³Ì±àÂë£¬Õ¹¿ª³ÉÃ¿Ò»Ö¡¶ÔÓ¦µÄÑÚÂë×Ö½Ú£¬²¢Ğ£Ñé¸ñÊ½Óë·¶Î§
+//ä»æ–‡ä»¶è¯»å›å›æ”¾ï¼Œè§£æè¡Œç¨‹ç¼–ç ï¼Œå±•å¼€æˆæ¯ä¸€å¸§å¯¹åº”çš„æ©ç å­—èŠ‚ï¼Œå¹¶æ ¡éªŒæ ¼å¼ä¸èŒƒå›´
 bool Replay::Load(const string& path, string& err)
 {
     ifstream f(path, ios::binary);
     if (!f)
     {
-        err = "´ò²»¿ª»Ø·ÅÎÄ¼ş£º" + path;
+        err = "æ‰“ä¸å¼€å›æ”¾æ–‡ä»¶ï¼š" + path;
         return false;
     }
-    //×¼±¸ÁÙÊ±ÈİÆ÷
+    //å‡†å¤‡ä¸´æ—¶å®¹å™¨
     vector<unsigned char> loaded;
     string line;
     int lineNo = 0;
-    //ÖğĞĞ¶ÁÈ¡£¨ÏÂÃæAI¸¨Öú£©
+    //é€è¡Œè¯»å–ï¼ˆä¸‹é¢AIè¾…åŠ©ï¼‰
     while (getline(f, line))
     {
         ++lineNo;
-        if (!line.empty() && line.back() == '\r') line.pop_back();//Í¬level
+        if (!line.empty() && line.back() == '\r') line.pop_back();//åŒlevel
 
         if (line.empty() || line[0] == '#') continue;
 
@@ -116,22 +116,22 @@ bool Replay::Load(const string& path, string& err)
         long run = 0, mask = 0;
         if (!(ss >> run >> mask))
         {
-            err = "µÚ " + to_string(lineNo) + " ĞĞ¸ñÊ½²»¶Ô£ºÓ¦¸ÃĞ´¡¸´ÎÊı ÑÚÂë¡¹£¬Êµ¼ÊÊÇ¡¸" + line + "¡¹";
+            err = "ç¬¬ " + to_string(lineNo) + " è¡Œæ ¼å¼ä¸å¯¹ï¼šåº”è¯¥å†™ã€Œæ¬¡æ•° æ©ç ã€ï¼Œå®é™…æ˜¯ã€Œ" + line + "ã€";
             return false;
         }
         if (run <= 0 || run > 100000)
         {
-            err = "µÚ " + to_string(lineNo) + " ĞĞ´ÎÊı²»ºÏÀí£º" + to_string(run);
+            err = "ç¬¬ " + to_string(lineNo) + " è¡Œæ¬¡æ•°ä¸åˆç†ï¼š" + to_string(run);
             return false;
         }
         if (mask < 0 || mask > 63)
         {
-            err = "µÚ " + to_string(lineNo) + " ĞĞÑÚÂë³¬·¶Î§£¨0~63£©£º" + to_string(mask);
+            err = "ç¬¬ " + to_string(lineNo) + " è¡Œæ©ç è¶…èŒƒå›´ï¼ˆ0~63ï¼‰ï¼š" + to_string(mask);
             return false;
         }
         if ((int)(loaded.size() + run) > MAX_FRAMES)
         {
-            err = "»Ø·ÅÌ«³¤£¬³¬¹ıÉÏÏŞ " + to_string(MAX_FRAMES) + " Ö¡";
+            err = "å›æ”¾å¤ªé•¿ï¼Œè¶…è¿‡ä¸Šé™ " + to_string(MAX_FRAMES) + " å¸§";
             return false;
         }
         loaded.insert(loaded.end(), (size_t)run, (unsigned char)mask);

@@ -1,4 +1,4 @@
-// ÓÉÍõè÷ÇïÍê³É¡£
+ï»¿// ç”±ç‹æ¢“ç§‹å®Œæˆã€‚
 #ifndef REPLAY_SYSTEM_H
 #define REPLAY_SYSTEM_H
 
@@ -10,18 +10,18 @@
 struct ReplayFrame {
     unsigned char mask = 0;
 
-    static unsigned char Pack(const Input& in);//°ÑÒ»Ö¡Íæ¼ÒÊäÈëÖĞµÄÁù¸ö²¼¶û±äÁ¿Ñ¹Ëõ³ÉÒ»¸ö 8 Î»ÎŞ·ûºÅÕûÊı
-    static Input Unpack(unsigned char mask);//°Ñ Pack Éú³ÉµÄÒ»¸ö×Ö½Ú»¹Ô­³É Input
+    static unsigned char Pack(const Input& in);//æŠŠä¸€å¸§ç©å®¶è¾“å…¥ä¸­çš„å…­ä¸ªå¸ƒå°”å˜é‡å‹ç¼©æˆä¸€ä¸ª 8 ä½æ— ç¬¦å·æ•´æ•°
+    static Input Unpack(unsigned char mask);//æŠŠ Pack ç”Ÿæˆçš„ä¸€ä¸ªå­—èŠ‚è¿˜åŸæˆ Input
 };
 
 class Replay {
 public:
-    explicit Replay(int fps = 60) : fps_(fps) {}//¹¹Ôìº¯Êı
+    explicit Replay(int fps = 60) : fps_(fps) {}//æ„é€ å‡½æ•°
 
-    void   Clear();//Çå¿Õ
-    void   Record(const Input& in);//Â¼ÖÆÒ»Ö¡ÊäÈë£¬°Ñ´ò°üºóµÄÒ»¸ö×Ö½Ú×·¼Óµ½»Ø·ÅÄ©Î²
-    size_t FrameCount() const { return frames_.size(); }//·µ»ØÒÑ¾­Â¼ºÃµÄÖ¡Êı
-    float  Seconds() const;//¼ÆËã»Ø·ÅÊ±³¤
+    void   Clear();//æ¸…ç©º
+    void   Record(const Input& in);//å½•åˆ¶ä¸€å¸§è¾“å…¥ï¼ŒæŠŠæ‰“åŒ…åçš„ä¸€ä¸ªå­—èŠ‚è¿½åŠ åˆ°å›æ”¾æœ«å°¾
+    size_t FrameCount() const { return frames_.size(); }//è¿”å›å·²ç»å½•å¥½çš„å¸§æ•°
+    float  Seconds() const;//è®¡ç®—å›æ”¾æ—¶é•¿
 
     Input  At(size_t frame) const;
     unsigned char MaskAt(size_t frame) const;
