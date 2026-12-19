@@ -26,7 +26,7 @@ namespace {
         return true;
     }
 
-    DebugParse Fail(char* err, int cap, const char* msg, const char* arg) {
+    DebugParse Fail(char* err, int cap, const char* msg, const char* arg)/*写错误信息 + 返回错误码*/ {
         if (err && cap > 0) {
             if (arg) std::snprintf(err, static_cast<size_t>(cap), msg, arg);
             else     std::snprintf(err, static_cast<size_t>(cap), "%s", msg);
@@ -96,7 +96,7 @@ DebugParse DebugParseArgs(int argc, char** argv, DebugFlags& out,
             continue;
         }
 
-        return Fail(err, errCap, "unknown argument '%s' (try -h)", a);
+        return Fail(err, errCap, "unknown argument '%s' (try -h)", a);//错误信息？
     }
     out = f;
     return DebugParse::Ok;
@@ -118,7 +118,7 @@ void DebugPrintUsage(const char* exeName) {
     std::printf("Example: %s --frames 600 -fps -boxes > shot.txt\n", exeName ? exeName : "game.exe");
 }
 
-void DebugPrintState(const DebugFlags& f) {
+void DebugPrintState(const DebugFlags& f) {//打印状态
     char tp[24];
     if (f.tpX >= 0) std::snprintf(tp, sizeof(tp), "(%d,%d)", f.tpX, f.tpY);
     else            std::snprintf(tp, sizeof(tp), "-");
@@ -127,17 +127,18 @@ void DebugPrintState(const DebugFlags& f) {
         f.giveN, tp, f.runFrames);
 }
 
-bool DebugFindFreeTile(DebugBlockedFn blocked, void* user,
+bool DebugFindFreeTile(DebugBlockedFn blocked, void* user,//传送到想要的位置，并且防止卡位
     int mapW, int mapH,
     int wantX, int wantY,
     int& outX, int& outY) {
+    //检查参数
     if (!blocked || mapW <= 0 || mapH <= 0) return false;
-
+    //检查想要的位置是否合法
     if (wantX < 0) wantX = 0;
     if (wantY < 0) wantY = 0;
     if (wantX > mapW - 1) wantX = mapW - 1;
     if (wantY > mapH - 1) wantY = mapH - 1;
-
+    //freeAt：判断某格是否空着
     auto freeAt = [&](int x, int y) -> bool {
         if (x < 0 || y < 0 || x >= mapW || y >= mapH) return false;
         return !blocked(x, y, user);
@@ -145,7 +146,7 @@ bool DebugFindFreeTile(DebugBlockedFn blocked, void* user,
 
     if (freeAt(wantX, wantY)) { outX = wantX; outY = wantY; return true; }
 
-    const int kMaxRing = 8;
+    const int kMaxRing = 8;//绕8圈一圈一圈找能不能站
     for (int r = 1; r <= kMaxRing; ++r) {
         for (int dy = -r; dy <= r; ++dy) {
             for (int dx = -r; dx <= r; ++dx) {
@@ -160,7 +161,7 @@ bool DebugFindFreeTile(DebugBlockedFn blocked, void* user,
     }
     return false;
 }
-
+//以下AI
 int DebugRectOutline(const DebugRect& r, int camX, int viewW, int viewH,
     DebugCell* cells, int cap) {
     if (!cells || cap <= 0 || viewW <= 0 || viewH <= 0) return 0;
