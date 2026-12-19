@@ -1,4 +1,4 @@
-ï»¿// ç”±ç‹æ¢“ç§‹å®Œæˆã€‚
+// ÓÉÍõè÷ÇïÍê³É¡£
 #define NOMINMAX
 #define WIN32_LEAN_AND_MEAN
 #include "game_console.h"
@@ -14,13 +14,13 @@ DebugFlags gDebug;
 
 namespace {
 
-    bool Is(const char* a, const char* b) { return std::strcmp(a, b) == 0; }
-
+    bool Is(const char* a, const char* b) { return std::strcmp(a, b) == 0; }//abÏàµÈ£¿
+    //only 123 not123ab ab123
     bool ParseInt(const char* s, int& out, int lo, int hi) {
-        if (!s || !*s) return false;
+        if (!s || !*s) return false;//¿Õ×Ö·û·µ»Ø
         char* end = nullptr;
-        long v = std::strtol(s, &end, 10);
-        if (end == s || *end != '\0') return false;
+        long v = std::strtol(s, &end, 10);//×ª»¯Îª10½øÖÆ£¬endÊÇ½áÊøÎ»ÖÃµÄÖ¸Õë
+        if (end == s || *end != '\0') return false;//¸Õ¿ªÊ¼¾Í½áÊø
         if (v < lo || v > hi) return false;
         out = static_cast<int>(v);
         return true;
@@ -38,8 +38,8 @@ namespace {
 
 DebugParse DebugParseArgs(int argc, char** argv, DebugFlags& out,
     char* err, int errCap) {
-    out = DebugFlags{};
-    DebugFlags f;
+    out = DebugFlags{};//³õÊ¼»¯
+    DebugFlags f;//¾Ö²¿±äÁ¿
     if (err && errCap > 0) err[0] = '\0';
 
     for (int i = 1; i < argc; ++i) {
@@ -55,14 +55,14 @@ DebugParse DebugParseArgs(int argc, char** argv, DebugFlags& out,
         if (Is(a, "--all-abilities")) { f.allAbilities = true; continue; }
         if (Is(a, "--sandbox")) { f.sandbox = true; continue; }
         if (Is(a, "--room")) {
-            if (i + 1 >= argc || !ParseInt(argv[++i], f.room, 1, Campaign::Rooms))
+            if (i + 1 >= argc || !ParseInt(argv[++i], f.room, 1, Campaign::Rooms))//·ÀÖ¹¶ÌÂ·£¡
                 return Fail(err, errCap, "--room expects a room number 1..11", nullptr);
             continue;
         }
 
         if (Is(a, "-give")) {
             int n = 1;
-            if (i + 1 < argc && argv[i + 1] && argv[i + 1][0] != '-') {
+            if (i + 1 < argc && argv[i + 1]/*ÏÂÒ»¸ö²ÎÊı·Ç¿Õ*/ && argv[i + 1][0] != '-'/*ÏÂÒ»¸ö²ÎÊı²»ÊÇ½ÓÏÂÒ»¸öÃüÁî*/) {
                 if (!ParseInt(argv[i + 1], n, 1, 999))
                     return Fail(err, errCap, "-give needs a count 1..999, got '%s'", argv[i + 1]);
                 ++i;
@@ -71,7 +71,7 @@ DebugParse DebugParseArgs(int argc, char** argv, DebugFlags& out,
             continue;
         }
 
-        if (Is(a, "-tp")) {
+        if (Is(a, "-tp"))/*Í¬ÉÏ*/ {
             int x = 0, y = 0;
             if (i + 2 >= argc)
                 return Fail(err, errCap, "-tp needs two tile coords: -tp X Y", nullptr);
@@ -223,21 +223,21 @@ bool DebugHotkey(int vk, DebugFlags& f) {
 }
 
 void GmPanel::Toggle(const wchar_t* name, bool& value) {
-    items.push_back({name, [&value] { return value ? L"å·²å¼€å¯" : L"å·²å…³é—­"; },
+    items.push_back({name, [&value] { return value ? L"ÒÑ¿ªÆô" : L"ÒÑ¹Ø±Õ"; },
                      [&value](int) { value = !value; }, [&value] { value = !value; }});
 }
 
 void GmPanel::Speed(int& rate) {
-    // ä»¥åŠé€Ÿä¸ºå•ä½ï¼Œ1ã€2ã€4 åˆ†åˆ«å¯¹åº”åŠé€Ÿã€æ­£å¸¸ã€åŒå€ã€‚
+    // ÒÔ°ëËÙÎªµ¥Î»£¬1¡¢2¡¢4 ·Ö±ğ¶ÔÓ¦°ëËÙ¡¢Õı³£¡¢Ë«±¶¡£
     auto adjust = [&rate](int step) {
         rate = step > 0 ? (rate == 4 ? 1 : rate * 2) : (rate == 1 ? 4 : rate / 2);
     };
-    Choice(L"æ¸¸æˆé€Ÿåº¦", [&rate] { return rate == 1 ? L"0.5x" : rate == 2 ? L"1.0x" : L"2.0x"; },
+    Choice(L"ÓÎÏ·ËÙ¶È", [&rate] { return rate == 1 ? L"0.5x" : rate == 2 ? L"1.0x" : L"2.0x"; },
            adjust, [adjust] { adjust(1); });
 }
 
 void GmPanel::Action(const wchar_t* name, std::function<void()> apply) {
-    items.push_back({name, [] { return L"Enter æ‰§è¡Œ"; }, {}, apply});
+    items.push_back({name, [] { return L"Enter Ö´ĞĞ"; }, {}, apply});
 }
 
 void GmPanel::Choice(const wchar_t* name, std::function<std::wstring()> value,
@@ -273,7 +273,7 @@ void GmPanel::Show(ConsoleKeyboard& keys) {
             redraw = true;
         } else if (keys.Pressed(VK_RETURN) || keys.Pressed(VK_SPACE)) {
             row.apply();
-            feedback = L"å·²åº”ç”¨  " + row.name;
+            feedback = L"ÒÑÓ¦ÓÃ  " + row.name;
             redraw = true;
         }
         CONSOLE_SCREEN_BUFFER_INFO info{};
@@ -299,8 +299,8 @@ void GmPanel::Show(ConsoleKeyboard& keys) {
             };
             const auto base = L"\x1b[0;38;5;252;48;5;235m";
             const auto accent = L"\x1b[0;38;5;121;48;5;235m";
-            line(0, L"\x1b[0;1;38;5;159;48;5;24m", L"GM æ§åˆ¶å°                                  å·²æš‚åœ");
-            line(1, base, L"ä¸Šä¸‹é€‰æ‹©    å·¦å³è°ƒæ•´    Enter ç¡®è®¤");
+            line(0, L"\x1b[0;1;38;5;159;48;5;24m", L"GM ¿ØÖÆÌ¨                                  ÒÑÔİÍ£");
+            line(1, base, L"ÉÏÏÂÑ¡Ôñ    ×óÓÒµ÷Õû    Enter È·ÈÏ");
             for (int i = 0; i < count; ++i) {
                 line(i+2, i == selected ? L"\x1b[0;1;38;5;232;48;5;117m" : base,
                      (i == selected ? L"> " : L"  ") + items[i].name);
@@ -308,7 +308,7 @@ void GmPanel::Show(ConsoleKeyboard& keys) {
                 text += items[i].value();
             }
             line(count+2, accent, feedback);
-            line(count+3, base, L"F5 / Esc  è¿”å›æ¸¸æˆ");
+            line(count+3, base, L"F5 / Esc  ·µ»ØÓÎÏ·");
             text += L"\x1b[0m";
             DWORD written = 0;
             WriteConsoleW(out, text.data(), static_cast<DWORD>(text.size()), &written, nullptr);

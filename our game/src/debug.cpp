@@ -1,4 +1,4 @@
-ï»¿// ç”±ç‹æ¢“ç§‹åœ¨aiè¾…åŠ©ä¸‹å®Œæˆã€‚
+// ÓÉÍõè÷ÇïÔÚai¸¨ÖúÏÂÍê³É¡£
 #include "debug.h"
 #include <cstdio>
 #include <fstream>
@@ -9,9 +9,9 @@ using namespace std;
 class GodCommand : public DebugCommand
 {
 public:
-    string Name()  const override { return "god"; }
-    string Usage() const override { return "god                æ— æ•Œ å¼€/å…³"; }
-    void Execute(const vector<string>&, DebugConsole& c) const override
+    string Name()  const override { return "god"; }//Ãû×Ö
+    string Usage() const override { return "god                ÎŞµĞ ¿ª/¹Ø"; }//ÓÃ´¦
+    void Execute(const vector<string>&, DebugConsole& c) const override//½²god×´Ì¬Ğ´Èës
     {
         DebugSettings& s = c.Settings();
         s.god = !s.god;
@@ -23,7 +23,7 @@ class NoclipCommand : public DebugCommand
 {
 public:
     string Name()  const override { return "noclip"; }
-    string Usage() const override { return "noclip             ç©¿å¢™ å¼€/å…³"; }
+    string Usage() const override { return "noclip             ´©Ç½ ¿ª/¹Ø"; }
     void Execute(const vector<string>&, DebugConsole& c) const override
     {
         DebugSettings& s = c.Settings();
@@ -36,7 +36,7 @@ class BoxesCommand : public DebugCommand
 {
 public:
     string Name()  const override { return "boxes"; }
-    string Usage() const override { return "boxes              ç”»ç¢°æ’ç›’ å¼€/å…³"; }
+    string Usage() const override { return "boxes              »­Åö×²ºĞ ¿ª/¹Ø"; }
     void Execute(const vector<string>&, DebugConsole& c) const override
     {
         DebugSettings& s = c.Settings();
@@ -49,7 +49,7 @@ class FpsCommand : public DebugCommand
 {
 public:
     string Name()  const override { return "fps"; }
-    string Usage() const override { return "fps                æ˜¾ç¤ºå¸§ç‡ å¼€/å…³"; }
+    string Usage() const override { return "fps                ÏÔÊ¾Ö¡ÂÊ ¿ª/¹Ø"; }
     void Execute(const vector<string>&, DebugConsole& c) const override
     {
         DebugSettings& s = c.Settings();
@@ -62,7 +62,7 @@ class PauseCommand : public DebugCommand
 {
 public:
     string Name()  const override { return "pause"; }
-    string Usage() const override { return "pause              æš‚åœ å¼€/å…³"; }
+    string Usage() const override { return "pause              ÔİÍ£ ¿ª/¹Ø"; }
     void Execute(const vector<string>&, DebugConsole& c) const override
     {
         DebugSettings& s = c.Settings();
@@ -74,15 +74,15 @@ class TpCommand : public DebugCommand
 {
 public:
     string Name()  const override { return "tp"; }
-    string Usage() const override { return "tp <åˆ—> <è¡Œ>       ä¼ é€åˆ°æŸæ ¼ï¼Œå¦‚ tp 3 5"; }
+    string Usage() const override { return "tp <ÁĞ> <ĞĞ>       ´«ËÍµ½Ä³¸ñ£¬Èç tp 3 5"; }
     void Execute(const vector<string>& a, DebugConsole& c) const override
     {
-        if (a.size() < 3) throw DebugError("ç”¨æ³•: tp <åˆ—> <è¡Œ>");
+        if (a.size() < 3) throw DebugError("ÓÃ·¨: tp <ÁĞ> <ĞĞ>");
 
         DebugSettings& s = c.Settings();
         s.tpX = stoi(a[1]);
         s.tpY = stoi(a[2]);
-        printf("ä¼ é€è¯·æ±‚: (%d,%d)\n", s.tpX, s.tpY);
+        printf("´«ËÍÇëÇó: (%d,%d)\n", s.tpX, s.tpY);
     }
 };
 
@@ -90,14 +90,14 @@ class GiveCommand : public DebugCommand
 {
 public:
     string Name()  const override { return "give"; }
-    string Usage() const override { return "give <ä¸ªæ•°>        åŠ é’¥åŒ™ï¼Œå¦‚ give 5"; }
+    string Usage() const override { return "give <¸öÊı>        ¼ÓÔ¿³×£¬Èç give 5"; }
     void Execute(const vector<string>& a, DebugConsole& c) const override
     {
-        if (a.size() < 2) throw DebugError("ç”¨æ³•: give <ä¸ªæ•°>");
+        if (a.size() < 2) throw DebugError("ÓÃ·¨: give <¸öÊı>");
 
         DebugSettings& s = c.Settings();
         s.giveKeys = stoi(a[1]);
-        printf("ç»™é’¥åŒ™è¯·æ±‚: %d\n", s.giveKeys);
+        printf("¸øÔ¿³×ÇëÇó: %d\n", s.giveKeys);
     }
 };
 
@@ -105,14 +105,14 @@ class HpCommand : public DebugCommand
 {
 public:
     string Name()  const override { return "hp"; }
-    string Usage() const override { return "hp <æ•°å€¼>          è®¾ç½®è¡€é‡ï¼Œå¦‚ hp 100"; }
+    string Usage() const override { return "hp <ÊıÖµ>          ÉèÖÃÑªÁ¿£¬Èç hp 100"; }
     void Execute(const vector<string>& a, DebugConsole& c) const override
     {
-        if (a.size() < 2) throw DebugError("ç”¨æ³•: hp <æ•°å€¼>");
+        if (a.size() < 2) throw DebugError("ÓÃ·¨: hp <ÊıÖµ>");
 
         DebugSettings& s = c.Settings();
         s.setHp = stoi(a[1]);
-        printf("è®¾ç½®è¡€é‡: %d\n", s.setHp);
+        printf("ÉèÖÃÑªÁ¿: %d\n", s.setHp);
     }
 };
 
@@ -120,16 +120,16 @@ class SpeedCommand : public DebugCommand
 {
 public:
     string Name()  const override { return "speed"; }
-    string Usage() const override { return "speed <å€æ•°>       æ¸¸æˆé€Ÿåº¦ï¼Œå¦‚ speed 2"; }
+    string Usage() const override { return "speed <±¶Êı>       ÓÎÏ·ËÙ¶È£¬Èç speed 2"; }
     void Execute(const vector<string>& a, DebugConsole& c) const override
     {
-        if (a.size() < 2) throw DebugError("ç”¨æ³•: speed <å€æ•°>");
+        if (a.size() < 2) throw DebugError("ÓÃ·¨: speed <±¶Êı>");
 
         DebugSettings& s = c.Settings();
         s.speedMul = stoi(a[1]);
         if (s.speedMul < 1) s.speedMul = 1;
         if (s.speedMul > 8) s.speedMul = 8;
-        printf("é€Ÿåº¦å€ç‡: %d\n", s.speedMul);
+        printf("ËÙ¶È±¶ÂÊ: %d\n", s.speedMul);
     }
 };
 
@@ -137,14 +137,14 @@ class RoomCommand : public DebugCommand
 {
 public:
     string Name()  const override { return "room"; }
-    string Usage() const override { return "room <ç¼–å·>        è·³åˆ°ç¬¬å‡ å…³"; }
+    string Usage() const override { return "room <±àºÅ>        Ìøµ½µÚ¼¸¹Ø"; }
     void Execute(const vector<string>& a, DebugConsole& c) const override
     {
-        if (a.size() < 2) throw DebugError("ç”¨æ³•: room <ç¼–å·>");
+        if (a.size() < 2) throw DebugError("ÓÃ·¨: room <±àºÅ>");
 
         DebugSettings& s = c.Settings();
         s.roomWant = stoi(a[1]);
-        printf("è·³å…³è¯·æ±‚: %d\n", s.roomWant);
+        printf("Ìø¹ØÇëÇó: %d\n", s.roomWant);
     }
 };
 
@@ -152,26 +152,26 @@ class SpawnCommand : public DebugCommand
 {
 public:
     string Name()  const override { return "spawn"; }
-    string Usage() const override { return "spawn <åˆ—> <è¡Œ>    åœ¨é‚£ä¸ªä½ç½®åˆ·ä¸€åªæ€ª"; }
+    string Usage() const override { return "spawn <ÁĞ> <ĞĞ>    ÔÚÄÇ¸öÎ»ÖÃË¢Ò»Ö»¹Ö"; }
     void Execute(const vector<string>& a, DebugConsole& c) const override
     {
-        if (a.size() < 3) throw DebugError("ç”¨æ³•: spawn <åˆ—> <è¡Œ>");
+        if (a.size() < 3) throw DebugError("ÓÃ·¨: spawn <ÁĞ> <ĞĞ>");
 
         DebugSettings& s = c.Settings();
         s.spawnX = stoi(a[1]);
         s.spawnY = stoi(a[2]);
-        printf("åˆ·æ€ªè¯·æ±‚: (%d,%d)\n", s.spawnX, s.spawnY);
+        printf("Ë¢¹ÖÇëÇó: (%d,%d)\n", s.spawnX, s.spawnY);
     }
 };
 class KillCommand : public DebugCommand
 {
 public:
     string Name()  const override { return "kill"; }
-    string Usage() const override { return "kill               æ¸…ç©ºæ‰€æœ‰æ€ª"; }
+    string Usage() const override { return "kill               Çå¿ÕËùÓĞ¹Ö"; }
     void Execute(const vector<string>&, DebugConsole& c) const override
     {
         c.Settings().killEnemies = true;
-        printf("æ¸…æ€ªè¯·æ±‚å·²å‘å‡º\n");
+        printf("Çå¹ÖÇëÇóÒÑ·¢³ö\n");
     }
 };
 
@@ -179,11 +179,11 @@ class ResetCommand : public DebugCommand
 {
 public:
     string Name()  const override { return "reset"; }
-    string Usage() const override { return "reset              æŠŠæ‰€æœ‰ä¸€æ¬¡æ€§è¯·æ±‚æ¸…é›¶"; }
+    string Usage() const override { return "reset              °ÑËùÓĞÒ»´ÎĞÔÇëÇóÇåÁã"; }
     void Execute(const vector<string>&, DebugConsole& c) const override
     {
         c.Settings().ResetRequests();
-        printf("ä¸€æ¬¡æ€§è¯·æ±‚å·²æ¸…ç©º\n");
+        printf("Ò»´ÎĞÔÇëÇóÒÑÇå¿Õ\n");
     }
 };
 
@@ -191,7 +191,7 @@ class StateCommand : public DebugCommand
 {
 public:
     string Name()  const override { return "state"; }
-    string Usage() const override { return "state              æ˜¾ç¤ºå½“å‰æ‰€æœ‰å¼€å…³"; }
+    string Usage() const override { return "state              ÏÔÊ¾µ±Ç°ËùÓĞ¿ª¹Ø"; }
     void Execute(const vector<string>&, DebugConsole& c) const override
     {
         printf("[debug] %s\n", c.Settings().ToString().c_str());
@@ -202,7 +202,7 @@ class HelpCommand : public DebugCommand
 {
 public:
     string Name()  const override { return "help"; }
-    string Usage() const override { return "help               æ˜¾ç¤ºè¿™ä»½å¸®åŠ©"; }
+    string Usage() const override { return "help               ÏÔÊ¾Õâ·İ°ïÖú"; }
     void Execute(const vector<string>&, DebugConsole& c) const override
     {
         c.PrintHelp();
@@ -213,7 +213,7 @@ class ClsCommand : public DebugCommand
 {
 public:
     string Name()  const override { return "cls"; }
-    string Usage() const override { return "cls                æ¸…å±"; }
+    string Usage() const override { return "cls                ÇåÆÁ"; }
     void Execute(const vector<string>&, DebugConsole&) const override
     {
         system("cls");
@@ -223,10 +223,10 @@ class ExecCommand : public DebugCommand
 {
 public:
     string Name()  const override { return "exec"; }
-    string Usage() const override { return "exec <æ–‡ä»¶>        æ‰§è¡Œä¸€ä¸ªè„šæœ¬æ–‡æœ¬ï¼Œå¦‚ exec debug.txt"; }
+    string Usage() const override { return "exec <ÎÄ¼ş>        Ö´ĞĞÒ»¸ö½Å±¾ÎÄ±¾£¬Èç exec debug.txt"; }
     void Execute(const vector<string>& a, DebugConsole& c) const override
     {
-        if (a.size() < 2) throw DebugError("ç”¨æ³•: exec <æ–‡ä»¶>");
+        if (a.size() < 2) throw DebugError("ÓÃ·¨: exec <ÎÄ¼ş>");
         c.RunScript(a[1]);
     }
 };
@@ -235,10 +235,10 @@ class SaveCommand : public DebugCommand
 {
 public:
     string Name()  const override { return "save"; }
-    string Usage() const override { return "save <æ–‡ä»¶>        æŠŠå½“å‰å¼€å…³å­˜æˆæ–‡æœ¬"; }
+    string Usage() const override { return "save <ÎÄ¼ş>        °Ñµ±Ç°¿ª¹Ø´æ³ÉÎÄ±¾"; }
     void Execute(const vector<string>& a, DebugConsole& c) const override
     {
-        if (a.size() < 2) throw DebugError("ç”¨æ³•: save <æ–‡ä»¶>");
+        if (a.size() < 2) throw DebugError("ÓÃ·¨: save <ÎÄ¼ş>");
         c.SaveTo(a[1]);
     }
 };
@@ -247,15 +247,15 @@ class LoadCommand : public DebugCommand
 {
 public:
     string Name()  const override { return "load"; }
-    string Usage() const override { return "load <æ–‡ä»¶>        ä»æ–‡æœ¬è¯»å›å¼€å…³"; }
+    string Usage() const override { return "load <ÎÄ¼ş>        ´ÓÎÄ±¾¶Á»Ø¿ª¹Ø"; }
     void Execute(const vector<string>& a, DebugConsole& c) const override
     {
-        if (a.size() < 2) throw DebugError("ç”¨æ³•: load <æ–‡ä»¶>");
+        if (a.size() < 2) throw DebugError("ÓÃ·¨: load <ÎÄ¼ş>");
         c.LoadFrom(a[1]);
     }
 };
 
-DebugConsole::DebugConsole()
+DebugConsole::DebugConsole()//´´½¨Ò»¸öÃüÁî¶ÔÏó£¬²¢°ÑËüµÇ¼Çµ½ÃüÁî±íÀï
 {
     Register(make_unique<HelpCommand>());
     Register(make_unique<StateCommand>());
@@ -278,7 +278,7 @@ DebugConsole::DebugConsole()
     Register(make_unique<LoadCommand>());
 }
 
-DebugSettings& DebugConsole::Settings()
+DebugSettings& DebugConsole::Settings()//´´ÔìÒ»¸ösetting±í¹²ÓÃ
 {
     static DebugSettings settings;
     return settings;
@@ -286,37 +286,37 @@ DebugSettings& DebugConsole::Settings()
 
 void DebugConsole::Register(unique_ptr<DebugCommand> cmd)
 {
-    string name = cmd->Name();
+    string name = cmd->Name();//getname
     commands[name] = move(cmd);
 }
 
 DebugCommand* DebugConsole::Find(const string& name) const
 {
-    auto it = commands.find(name);
-    if (it == commands.end()) return nullptr;
-    return it->second.get();
+    auto it = commands.find(name);//·µ»Øµü´úÆ÷
+    if (it == commands.end()) return nullptr;//ÕÒ²»µ½
+    return it->second.get();//·µ»ØÖµ£¨firstÊÇÃüÁîÃû£¬secondÊÇÖµ£©
 }
 
 vector<string> DebugConsole::Split(const string& line)
 {
     vector<string> out;
     string word;
-    for (char ch : line)
+    for (char ch : line)//·¶Î§forÑ­»·
     {
         if (ch == ' ' || ch == '\t')
         {
-            if (!word.empty()) { out.push_back(word); word.clear(); }
+            if (!word.empty()) { out.push_back(word); word.clear(); }//»»ĞĞ¾ÍĞ´Èëout
         }
         else
         {
             word += ch;
         }
     }
-    if (!word.empty()) out.push_back(word);
+    if (!word.empty()) out.push_back(word);//×îºóÒ»ĞĞ
     return out;
 }
 
-bool DebugConsole::Execute(const string& line)
+bool DebugConsole::Execute(const string& line)//½ÓÊÕÍæ¼ÒÊäÈëµÄÒ»ÕûĞĞÃüÁî
 {
     vector<string> args = Split(line);
     if (args.empty()) return true;
@@ -326,54 +326,54 @@ bool DebugConsole::Execute(const string& line)
     DebugCommand* cmd = Find(args[0]);
     if (cmd == nullptr)
     {
-        printf("ä¸è®¤è¯†ï¼š%sï¼ˆè¾“å…¥ help çœ‹å‘½ä»¤ï¼‰\n", args[0].c_str());
+        printf("²»ÈÏÊ¶£º%s£¨ÊäÈë help ¿´ÃüÁî£©\n", args[0].c_str());
         return true;
     }
 
     try
     {
-        cmd->Execute(args, *this);
+        cmd->Execute(args, *this);//Ğéº¯Êıµ÷ÓÃ
     }
     catch (const exception& e)
     {
-        printf("[é”™è¯¯] %s\n", e.what());
+        printf("[´íÎó] %s\n", e.what());
     }
     return true;
 }
 
-void DebugConsole::RunLoop()
+void DebugConsole::RunLoop()//ÃüÁîÌ¨Ö÷Ñ­»·
 {
     string line;
-    printf("\n=== å‘½ä»¤å°ï¼šhelp çœ‹å‘½ä»¤ï¼Œquit é€€å‡º ===\n");
+    printf("\n=== ÃüÁîÌ¨£ºhelp ¿´ÃüÁî£¬quit ÍË³ö ===\n");//½øÈëÊ±Êä³öÌáÊ¾
     while (true)
     {
         printf("> ");
         if (!getline(cin, line)) break;
         if (!Execute(line)) break;
     }
-    printf("=== å‘½ä»¤å°å…³é—­ï¼Œæ¸¸æˆç»§ç»­ ===\n");
+    printf("=== ÃüÁîÌ¨¹Ø±Õ£¬ÓÎÏ·¼ÌĞø ===\n");
 }
 
-void DebugConsole::RunScript(const string& path)
+void DebugConsole::RunScript(const string& path)//´ò¿ªÒ»¸ö½Å±¾ÎÄ¼ş£¬ÖğĞĞµ±×÷ÃüÁîÖ´ĞĞ
 {
     ifstream f(path);
-    if (!f) { printf("[é”™è¯¯] è¯»ä¸åˆ°è„šæœ¬æ–‡ä»¶ï¼š%s\n", path.c_str()); return; }
+    if (!f) { printf("[´íÎó] ¶Á²»µ½½Å±¾ÎÄ¼ş£º%s\n", path.c_str()); return; }
 
     string line;
     while (getline(f, line))
     {
         if (line.empty() || line[0] == '#') continue;
-        printf(">> %s\n", line.c_str());
+        printf(">> %s\n", line.c_str());//´òÓ¡ÃüÁîÃû
         Execute(line);
     }
 }
 
-void DebugConsole::SaveTo(const string& path) const
+void DebugConsole::SaveTo(const string& path) const//±£´æ
 {
     ofstream f(path);
-    if (!f) throw DebugError("å†™ä¸äº†æ–‡ä»¶ï¼š" + path);
+    if (!f) throw DebugError("Ğ´²»ÁËÎÄ¼ş£º" + path);
 
-    const DebugSettings& settings = Settings();
+    const DebugSettings& settings = Settings();//Ğ´Èëpath
     f << "god=" << (settings.god ? 1 : 0) << "\n";
     f << "noclip=" << (settings.noclip ? 1 : 0) << "\n";
     f << "boxes=" << (settings.boxes ? 1 : 0) << "\n";
@@ -388,22 +388,22 @@ void DebugConsole::SaveTo(const string& path) const
     f << "spawnX=" << settings.spawnX << "\n";
     f << "spawnY=" << settings.spawnY << "\n";
     f << "kill=" << (settings.killEnemies ? 1 : 0) << "\n";
-    printf("å·²ä¿å­˜åˆ° %s\n", path.c_str());
+    printf("ÒÑ±£´æµ½ %s\n", path.c_str());
 }
 
-void DebugConsole::LoadFrom(const string& path)
+void DebugConsole::LoadFrom(const string& path)//´Ó±£´æµÄÎÄ±¾ÎÄ¼şÀï¶Á»Ø¿ª¹ØÉèÖÃ
 {
     ifstream f(path);
-    if (!f) throw DebugError("è¯»ä¸åˆ°æ–‡ä»¶ï¼š" + path);
+    if (!f) throw DebugError("¶Á²»µ½ÎÄ¼ş£º" + path);
 
     DebugSettings& settings = Settings();
     string line;
     int count = 0;
-    while (getline(f, line))
+    while (getline(f, line))//ÖğĞĞ¶ÁÈ¡
     {
-        if (line.empty() || line[0] == '#') continue;
+        if (line.empty() || line[0] == '#') continue;//È«¿Õ»òÕß#µÄ×¢ÊÍ
 
-        size_t eq = line.find('=');
+        size_t eq = line.find('=');//ÕÒµ½µÈºÅÎ»ÖÃ
         if (eq == string::npos) continue;
 
         string key = line.substr(0, eq);
@@ -426,15 +426,15 @@ void DebugConsole::LoadFrom(const string& path)
         else if (key == "kill")      settings.killEnemies = (n != 0);
         count++;
     }
-    printf("å·²ä» %s è¯»å…¥ %d é¡¹\n", path.c_str(), count);
+    printf("ÒÑ´Ó %s ¶ÁÈë %d Ïî\n", path.c_str(), count);
 }
 
-void DebugConsole::PrintHelp() const
+void DebugConsole::PrintHelp() const//´òÓ¡help
 {
-    printf("å‘½ä»¤ä¸€è§ˆï¼ˆå…± %d æ¡ï¼ŒæŒ‰å­—æ¯åºï¼‰ï¼š\n", (int)commands.size());
+    printf("ÃüÁîÒ»ÀÀ£¨¹² %d Ìõ£¬°´×ÖÄ¸Ğò£©£º\n", (int)commands.size());
     for (const auto& [name, cmd] : commands)
     {
         printf("  %s\n", cmd->Usage().c_str());
     }
-    printf("  quit               å…³é—­å‘½ä»¤å°\n");
+    printf("  quit               ¹Ø±ÕÃüÁîÌ¨\n");
 }

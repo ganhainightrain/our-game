@@ -1,4 +1,4 @@
-﻿// 由王梓秋完成。
+// 由王梓秋完成。
 #define NOMINMAX
 #define _CRT_SECURE_NO_WARNINGS
 #include "editor.h"
@@ -254,9 +254,19 @@ bool LevelEditor::HandleKey(int key)
     case 'x': case KEY_DEL: Paint(cx_,cy_,'.'); break;
     case 's': case 19: case KEY_F6: case 'v': case KEY_F5: case KEY_F7: {
         const auto errors = Validate();
-        if (CountFatal(errors) || key == 'v' || key == KEY_F5) {
-            msg_ = errors.empty() ? "校验通过" : errors.front().ToString();
-            for (const auto& e : errors) if (e.fatal) { msg_ = e.ToString(); break; }
+        const int nFatal = CountFatal(errors);
+        if (nFatal > 0 || key == 'v' || key == KEY_F5) {
+            ostringstream os;
+            if (errors.empty()) {
+                os << "校验通过：这一关可以开跑";
+            } else if (nFatal == 0) {
+                os << "校验通过，但有 " << errors.size() << " 条警告 —— 第一条：" << errors.front().ToString();
+            } else {
+                const auto fatal = find_if(errors.begin(), errors.end(),
+                                           [](const LevelError& e) { return e.fatal; });
+                os << "有 " << nFatal << " 条错误，不能保存 —— 第一条：" << fatal->ToString();
+            }
+            msg_ = os.str();
             break;
         }
         if (key == KEY_F7) {

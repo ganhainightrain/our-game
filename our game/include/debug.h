@@ -1,4 +1,4 @@
-ï»¿// ç”±ç‹æ¢“ç§‹åœ¨aiè¾…åŠ©ä¸‹å®Œæˆã€‚
+// ÓÉÍõè÷ÇïÔÚai¸¨ÖúÏÂÍê³É¡£
 #pragma once
 #include <string>
 #include <vector>
@@ -10,7 +10,7 @@ using namespace std;
 
 class DebugConsole;
 
-class DebugCommand
+class DebugCommand//Ò»ÃüÁîÒ»ÅÉÉú
 {
 public:
     virtual ~DebugCommand() = default;
@@ -34,7 +34,7 @@ public:
     void LoadFrom(const string& path);
     void PrintHelp() const;
 
-    // æ•´ä¸ªè¿›ç¨‹å…±ç”¨ä¸€ä»½è°ƒè¯•è®¾ç½®ï¼Œé€€å‡ºå‘½ä»¤å°åä¸ä¼šä¸¢å¤±ã€‚
+    // Õû¸ö½ø³Ì¹²ÓÃÒ»·İµ÷ÊÔÉèÖÃ£¬ÍË³öÃüÁîÌ¨ºó²»»á¶ªÊ§¡£
     static DebugSettings& Settings();
 
     static vector<string> Split(const string& line);
@@ -42,5 +42,5 @@ public:
 private:
     DebugCommand* Find(const string& name) const;
 
-    map<string, unique_ptr<DebugCommand>> commands;
+    map<string, unique_ptr<DebugCommand>> commands;//Ó³Éä±í£¬Ãû×Ö->Àà
 };
